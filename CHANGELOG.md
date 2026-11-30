@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.6.0 - 2026-11-30
+
 - Widget expansion W4: new `Win`, `Tabview`, `Tileview`, `Msgbox` and `Menu` widgets, each with a JSON scene node type (additive; schema version unchanged), docs, unit tests and a new visual regression fixture (`e2e/w4-widgets.spec.ts`) and a real-browser interaction test (`e2e/w4-input.spec.ts`: tab click and swipe, tile swipes, window button, menu navigation, and a modal message box blocking what is under it).
   - `win`, `tabview` and `tileview` scene nodes build their `children` into the content area, each tab page and each tile; `menu` pages refer to each other by `id`, and a missing page, or a section nested in a section, fails with a message naming it.
   - Fixed: a scroll released after the pointer had rested still coasted with its last drag velocity (so holding a swipe still and letting go could throw a list or tab view several pages). The flick is now dropped when more than 100ms passed since the last move.
