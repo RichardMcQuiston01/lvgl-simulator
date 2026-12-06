@@ -4,11 +4,13 @@ import { ArcLabel } from '../widgets/ArcLabel.js';
 import { Bar } from '../widgets/Bar.js';
 import { Button } from '../widgets/Button.js';
 import { ButtonMatrix } from '../widgets/ButtonMatrix.js';
+import { Calendar } from '../widgets/Calendar.js';
 import { Checkbox } from '../widgets/Checkbox.js';
 import { Dropdown } from '../widgets/Dropdown.js';
 import { List } from '../widgets/List.js';
 import { Menu } from '../widgets/Menu.js';
 import { Msgbox } from '../widgets/Msgbox.js';
+import { Table } from '../widgets/Table.js';
 import { Tabview } from '../widgets/Tabview.js';
 import { Tileview } from '../widgets/Tileview.js';
 import { Win } from '../widgets/Win.js';
@@ -794,6 +796,92 @@ describe('loadScreen W4 widgets', () => {
         height: 120,
         pages: [{ id: 'a', title: 'A', items: [{ text: 'One' }] }],
       },
+    ]);
+    expect(() => root.render(createFakeCanvasContext())).not.toThrow();
+  });
+});
+
+describe('loadScreen W5 widgets', () => {
+  function load(children: SceneNode[]): Container {
+    return loadScreen({ version: SCENE_SCHEMA_VERSION, width: 400, height: 400, children });
+  }
+
+  it('builds a Table with its cells, widths, header rows and per-cell flags', () => {
+    const table = load([
+      {
+        type: 'table',
+        width: 240,
+        height: 120,
+        cells: [
+          ['Name', 'Qty'],
+          ['Apple', '3'],
+        ],
+        columnWidths: [150, 60],
+        headerRows: 1,
+        cellFlags: [
+          { row: 0, col: 0, mergeRight: true },
+          { row: 1, col: 0, crop: true },
+        ],
+      },
+    ]).children[0] as Table;
+    expect(table).toBeInstanceOf(Table);
+    expect(table.rowCount).toBe(2);
+    expect(table.cell(1, 0)).toBe('Apple');
+    expect(table.columnWidth(0)).toBe(150);
+    expect(table.headerRows).toBe(1);
+    expect(table.cellFlags(0, 0)).toMatchObject({ mergeRight: true });
+    expect(table.cellFlags(1, 0)).toMatchObject({ crop: true });
+  });
+
+  it('builds a Table from a row and column count', () => {
+    const table = load([{ type: 'table', width: 100, height: 50, rows: 2, columns: 3 }])
+      .children[0] as Table;
+    expect(table.rowCount).toBe(2);
+    expect(table.columnCount).toBe(3);
+  });
+
+  it('builds a Calendar with its dates and settings', () => {
+    const calendar = load([
+      {
+        type: 'calendar',
+        width: 210,
+        height: 280,
+        year: 2026,
+        month: 11,
+        today: { year: 2026, month: 11, day: 22 },
+        selected: { year: 2026, month: 11, day: 3 },
+        highlighted: [{ year: 2026, month: 11, day: 5 }],
+        firstDayOfWeek: 1,
+        header: 'dropdown',
+        yearRange: [2020, 2030],
+      },
+    ]).children[0] as Calendar;
+    expect(calendar).toBeInstanceOf(Calendar);
+    expect(calendar).toMatchObject({
+      year: 2026,
+      month: 11,
+      firstDayOfWeek: 1,
+      headerMode: 'dropdown',
+    });
+    expect(calendar.selectedDate).toEqual({ year: 2026, month: 11, day: 3 });
+    expect(calendar.isHighlighted({ year: 2026, month: 11, day: 5 })).toBe(true);
+    expect(calendar.today).toEqual({ year: 2026, month: 11, day: 22 });
+  });
+
+  it('names the new types in the unknown-type error', () => {
+    const scene: Scene = {
+      version: SCENE_SCHEMA_VERSION,
+      width: 10,
+      height: 10,
+      children: [{ type: 'nope', width: 1, height: 1 } as unknown as SceneNode],
+    };
+    expect(() => loadScreen(scene)).toThrow(/menu, table, calendar/);
+  });
+
+  it('renders every W5 widget so far without throwing', () => {
+    const root = load([
+      { type: 'table', width: 200, height: 100, cells: [['a', 'b']] },
+      { type: 'calendar', width: 210, height: 280, today: { year: 2026, month: 11, day: 22 } },
     ]);
     expect(() => root.render(createFakeCanvasContext())).not.toThrow();
   });

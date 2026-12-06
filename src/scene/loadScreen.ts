@@ -3,6 +3,7 @@ import { ArcLabel } from '../widgets/ArcLabel.js';
 import { Bar } from '../widgets/Bar.js';
 import { Button } from '../widgets/Button.js';
 import { ButtonMatrix } from '../widgets/ButtonMatrix.js';
+import { Calendar } from '../widgets/Calendar.js';
 import { Checkbox } from '../widgets/Checkbox.js';
 import { CheckboxGroup } from '../widgets/CheckboxGroup.js';
 import { Dropdown } from '../widgets/Dropdown.js';
@@ -23,6 +24,7 @@ import { Slider } from '../widgets/Slider.js';
 import { Span } from '../widgets/Span.js';
 import { Spinbox } from '../widgets/Spinbox.js';
 import { Spinner } from '../widgets/Spinner.js';
+import { Table } from '../widgets/Table.js';
 import { Tabview } from '../widgets/Tabview.js';
 import { Tileview } from '../widgets/Tileview.js';
 import { Win } from '../widgets/Win.js';
@@ -35,6 +37,7 @@ import {
   type SceneBarNode,
   type SceneButtonMatrixNode,
   type SceneButtonNode,
+  type SceneCalendarNode,
   type SceneCheckboxNode,
   type SceneContainerNode,
   type SceneDropdownNode,
@@ -59,6 +62,7 @@ import {
   type SceneSpanNode,
   type SceneSpinboxNode,
   type SceneSpinnerNode,
+  type SceneTableNode,
   type SceneTabviewNode,
   type SceneTileviewNode,
   type SceneWinNode,
@@ -164,13 +168,17 @@ function buildNode(node: SceneNode, context: BuildContext): LvObject {
       return buildMsgbox(node);
     case 'menu':
       return buildMenu(node);
+    case 'table':
+      return buildTable(node);
+    case 'calendar':
+      return buildCalendar(node);
     default: {
       // Exhaustive in TypeScript; a real runtime guard for untyped JSON.
       const unknownType = (node as { readonly type?: unknown }).type;
       throw new Error(
         `Unknown scene node type ${JSON.stringify(unknownType)}. Supported types: ` +
           `container, label, button, checkbox, switch, slider, image, bar, arc, spinner, led, line, scale, ` +
-          `imagebutton, textarea, keyboard, spinbox, span, arclabel, dropdown, roller, buttonmatrix, list, win, tabview, tileview, msgbox, menu.`,
+          `imagebutton, textarea, keyboard, spinbox, span, arclabel, dropdown, roller, buttonmatrix, list, win, tabview, tileview, msgbox, menu, table, calendar.`,
       );
     }
   }
@@ -753,4 +761,47 @@ function addMenuEntry(
       page: entry.page === undefined ? undefined : lookup(entry.page, owner),
     });
   }
+}
+
+/** Builds a `Table`, applying each described cell's flags. */
+function buildTable(node: SceneTableNode): Table {
+  const table = new Table({
+    ...commonFields(node),
+    width: node.width,
+    height: node.height,
+    cells: node.cells,
+    rows: node.rows,
+    columns: node.columns,
+    columnWidths: node.columnWidths,
+    defaultColumnWidth: node.defaultColumnWidth,
+    minRowHeight: node.minRowHeight,
+    headerRows: node.headerRows,
+    cellStyle: node.cellStyle,
+    headerStyle: node.headerStyle,
+  });
+  for (const flags of node.cellFlags ?? []) {
+    table.setCellFlags(flags.row, flags.col, { mergeRight: flags.mergeRight, crop: flags.crop });
+  }
+  return table;
+}
+
+/** Builds a `Calendar`. */
+function buildCalendar(node: SceneCalendarNode): Calendar {
+  return new Calendar({
+    ...commonFields(node),
+    width: node.width,
+    height: node.height,
+    year: node.year,
+    month: node.month,
+    today: node.today,
+    selected: node.selected,
+    highlighted: node.highlighted,
+    firstDayOfWeek: node.firstDayOfWeek,
+    header: node.header,
+    yearRange: node.yearRange,
+    headerHeight: node.headerHeight,
+    weekdayHeight: node.weekdayHeight,
+    headerStyle: node.headerStyle,
+    dayStyle: node.dayStyle,
+  });
 }

@@ -102,6 +102,7 @@ export type {
   SceneBarNode,
   SceneButtonMatrixNode,
   SceneButtonNode,
+  SceneCalendarNode,
   SceneCheckboxNode,
   SceneContainerNode,
   SceneDropdownNode,
@@ -130,6 +131,8 @@ export type {
   SceneSpinboxNode,
   SceneSpinnerNode,
   SceneTab,
+  SceneTableCellFlags,
+  SceneTableNode,
   SceneTabviewNode,
   SceneTile,
   SceneTileviewNode,
@@ -274,6 +277,43 @@ export { Msgbox } from './widgets/Msgbox.js';
 export type { MsgboxOptions } from './widgets/Msgbox.js';
 export { Menu, MenuColumn, MenuItem, MenuPage, MenuSection } from './widgets/Menu.js';
 export type { MenuItemOptions, MenuOptions } from './widgets/Menu.js';
+export { Table } from './widgets/Table.js';
+export type { TableCellFlags, TableCellRect, TableOptions } from './widgets/Table.js';
+export {
+  cellAtPoint,
+  cellWidth,
+  computeRowHeights,
+  offsetsOf,
+  ownerOf,
+  spanOf,
+  totalOf,
+} from './widgets/tableMath.js';
+export type { MergesRight, TableCellRef } from './widgets/tableMath.js';
+export { Calendar } from './widgets/Calendar.js';
+export type { CalendarHeader, CalendarOptions } from './widgets/Calendar.js';
+export {
+  GRID_COLUMNS,
+  GRID_ROWS,
+  MONTH_NAMES,
+  addDays,
+  calendarGeometry,
+  dayOfWeek,
+  daysInMonth,
+  gridCellAt,
+  gridCellRect,
+  isLeapYear,
+  monthGrid,
+  sameDate,
+  shiftMonth,
+  weekdayLabels,
+} from './widgets/calendarMath.js';
+export type {
+  CalendarDate,
+  CalendarGeometry,
+  CalendarRect,
+  FirstDayOfWeek,
+  GridDay,
+} from './widgets/calendarMath.js';
 export { Container } from './widgets/Container.js';
 export type { ContainerLayout, ContainerOptions } from './widgets/Container.js';
 export { Label } from './widgets/Label.js';
