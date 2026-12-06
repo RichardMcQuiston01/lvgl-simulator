@@ -189,11 +189,11 @@ version, with a CHANGELOG entry.
 - [x] `Win` — header, title, buttons, content
 - [x] `Menu` — sidebar/main pages, back button, separators, sections
 
-### Phase W5: Data widgets
+### Phase W5: Data widgets — Table and Calendar done
 
-- [ ] `Table` — rows/columns, cell ctrl flags, column widths, merging
+- [x] `Table` — rows/columns, cell ctrl flags, column widths, merging
 - [ ] `Chart` — line, bar, scatter; series, axes, ticks, cursors, zoom
-- [ ] `Calendar` — month view, highlighted dates, header (arrow/dropdown)
+- [x] `Calendar` — month view, highlighted dates, header (arrow/dropdown)
 - [ ] `Canvas` — draw API (rect, line, arc, text, image) over an offscreen buffer
 
 ### Phase W6: Media and extras (optional, size-gated)

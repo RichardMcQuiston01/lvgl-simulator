@@ -248,6 +248,7 @@ export class Calendar extends LvObject implements PointerDraggable {
   /** What the point `(x, y)` is on: an arrow, a day, or nothing. */
   private targetAt(x: number, y: number): Target | undefined {
     const geometry = this.geometry();
+    /** Whether `(x, y)` is inside `rect`. */
     const inside = (rect: { x: number; y: number; width: number; height: number }): boolean =>
       x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height;
     if (this.headerMode === 'arrow') {

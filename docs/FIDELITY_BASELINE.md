@@ -83,6 +83,12 @@ diffs" means in practice.
   against its own baseline, `e2e/w4-widgets.spec.ts-snapshots/`. The earlier
   baselines are unchanged.
 
+- Widget expansion W5 (Table and Calendar): a sixth fixture, `e2e/fixtures/w5.ts`,
+  covers a `Table` (header row, wrapped, merged, cropped and selected cells) and
+  two `Calendar`s (arrow header with today, selected and highlighted days and
+  Monday first; dropdown header on a leap-year February) against its own baseline,
+  `e2e/w5-widgets.spec.ts-snapshots/`. The earlier baselines are unchanged.
+
 ## Updating the baseline
 
 When a change intentionally alters a Stage 2 widget's default appearance,

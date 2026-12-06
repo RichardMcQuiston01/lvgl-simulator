@@ -606,6 +606,63 @@ display.addItem('Brightness');
 menu.setPage(settings);
 ```
 
+### `Table`
+
+A grid of text cells (`lv_table`). Make it from `cells` (text by row then column)
+or a `rows` x `columns` count, and set text later with `setCell(row, col, text)`,
+which grows the table to include the cell. Columns are `columnWidths` wide
+(100 by default, or `defaultColumnWidth`); text wraps to the cell's width and the
+row grows to fit it, or with the `crop` flag stays on one line and is cut off at the
+edge. A cell with `mergeRight` merges into the one on its right, so its text spans
+both columns (`setCellFlags(row, col, { mergeRight: true, crop: true })`). The
+first `headerRows` rows use `headerStyle`. The table scrolls when its content is
+larger than it is. Click a cell to select it: `valueChanged` fires and
+`selectedCell` says which (a merged cell is selected as its leftmost cell); a drag
+scrolls instead of selecting. With focus, the arrow keys move the selection.
+`cellStyle` is the cells' `LV_PART_ITEMS` (`states.pressed` for the cell being
+pressed, `states.checked` for the selected one). The first frame wraps text with an
+estimate of the font's width and the next uses the real one.
+
+```ts
+const prices = new Table({
+  width: 320,
+  height: 160,
+  headerRows: 1,
+  columnWidths: [160, 60, 100],
+  cells: [
+    ['Item', 'Qty', 'Price'],
+    ['Apple', '3', '$1.20'],
+  ],
+});
+prices.addEventListener('valueChanged', () => console.log(prices.selectedCell));
+```
+
+### `Calendar`
+
+A month view (`lv_calendar`): weekday labels over a grid of six weeks, with the days
+of the neighbouring months dimmed (clicking one moves to its month). It never reads
+the clock, so pass `today` to ring it; `selected` is the filled day and `highlighted`
+marks dates such as days with events. Dates are `{ year, month, day }` with the
+month 1 to 12. `year` and `month` choose what is shown first (the selected or
+today's month by default), `firstDayOfWeek` is 0 for Sunday (the default) or 1 for
+Monday and so on, and `setShownMonth(year, month)` and `selectDate(date)` drive it
+from code. Click a day to select it (`valueChanged` fires, `selectedDate` says
+which). The header changes month with arrows (`header: 'arrow'`, the default) or with a
+month and a year dropdown (`header: 'dropdown'`, with `yearRange` for the years
+offered). With focus the arrow keys move the selection a day or a week and
+PageUp/PageDown change month. `headerStyle` and `dayStyle` restyle it (`dayStyle`
+states: `pressed`, `checked` for the selected day, `disabled` for other months' days).
+
+```ts
+const calendar = new Calendar({
+  width: 336,
+  height: 260,
+  today: { year: 2026, month: 11, day: 22 },
+  highlighted: [{ year: 2026, month: 11, day: 5 }],
+});
+calendar.addEventListener('valueChanged', () => console.log(calendar.selectedDate));
+```
+
 ## Styling & state
 
 Every widget's paint properties are a **`StyleSet`** (`src/style/Style.ts`)
@@ -760,7 +817,10 @@ through a flex/grid `layout`; manually positioned children are measured
 against the border box. Per-object flags: `hidden`, `clickable`, `floating`,
 `ignoreLayout` (the last two keep a child out of flex/grid layout) and
 `topLayer` (paints the object and its subtree above everything else and tests
-it for clicks first, as an open `Dropdown` list needs).
+it for clicks first, as an open `Dropdown` list needs). `lastPointer` is where the
+pointer last pressed or released on an object, in its own coordinates (they follow a
+scrolling parent), so a `clicked` listener can tell which part was hit without the
+widget taking over dragging, which would stop it scrolling.
 
 ## Focus & keyboard input
 
