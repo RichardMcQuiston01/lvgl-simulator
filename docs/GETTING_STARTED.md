@@ -663,6 +663,46 @@ const calendar = new Calendar({
 calendar.addEventListener('valueChanged', () => console.log(calendar.selectedDate));
 ```
 
+### `Chart`
+
+Plots data series as lines, bars or scatter points (`lv_chart`). Choose with
+`chartType` (`'line'` by default, `'bar'` or `'scatter'`), give each series room for
+`pointCount` values, and set the y range with `yMin` and `yMax` (0 to 100 by default;
+scatter charts also have `xMin` and `xMax`). `addSeries({ color, values })` returns a
+series; fill it with `setValues`, `setValueAt` or live with `setNextValue`, which
+drops the oldest point (`updateMode: 'shift'`, the default) or overwrites it in place
+(`'circular'`, drawn oldest first). A `null` value is a gap and breaks the line. A
+scatter series takes `setNextPoint(series, x, y)`. `horizontalDivisions` and
+`verticalDivisions` are the grid lines, edges included. Press a chart and
+`pressedPoint` is the bar group, nearest line point or nearest scatter point under the
+pointer. Set `series.hidden` to leave a series out without losing its data. Values
+outside the range are clipped. There are no axis ticks or cursors: put a `Scale` or
+`Label`s beside the chart.
+
+```ts
+const chart = new Chart({ width: 336, height: 160, pointCount: 8 });
+const temperature = chart.addSeries({ color: '#f44336' });
+setInterval(() => chart.setNextValue(temperature, Math.random() * 100), 1000);
+```
+
+### `Canvas`
+
+A surface you draw on from code (`lv_canvas`). The pixels live in an off-screen
+buffer the size of the widget (or `bufferWidth` by `bufferHeight`), drawn 1:1 from
+the widget's top-left and never smoothed. Draw with `fillBackground`, `setPixel`,
+`fillRect`, `strokeRect`, `fillCircle`, `drawLine`, `drawArc` (degrees clockwise,
+0 at 3 o'clock), `drawText` and `drawImage`; `getPixel` reads one back, `clear`
+erases, and `context` is the raw 2D context for anything else. Drawing is permanent
+until cleared, and the widget's own border is hidden under the buffer. The buffer is
+an `OffscreenCanvas` where there is one; pass `createBuffer` to use another, or where
+a host cannot make one every call does nothing.
+
+```ts
+const canvas = new Canvas({ width: 200, height: 100, backgroundColor: '#fafafa' });
+canvas.fillRect(10, 10, 60, 40, { color: '#2196f3', radius: 8 });
+canvas.drawText('Hello', 100, 30, { fontSize: 18 });
+```
+
 ## Styling & state
 
 Every widget's paint properties are a **`StyleSet`** (`src/style/Style.ts`)
