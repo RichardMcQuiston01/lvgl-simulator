@@ -7,6 +7,10 @@ import type { BarMode, BarOrientation } from '../widgets/Bar.js';
 import type { LinePoint } from '../widgets/Line.js';
 import type { ImageButtonState } from '../widgets/ImageButton.js';
 import type { ButtonControl } from '../widgets/buttonMatrixMath.js';
+import type { ChartType } from '../widgets/Chart.js';
+import type { ChartUpdateMode, ChartValue } from '../widgets/chartMath.js';
+import type { CalendarHeader } from '../widgets/Calendar.js';
+import type { CalendarDate, FirstDayOfWeek } from '../widgets/calendarMath.js';
 import type { DropdownDirection } from '../widgets/Dropdown.js';
 import type { KeyboardMode } from '../widgets/keyboardLayout.js';
 import type { ListItemKind } from '../widgets/List.js';
@@ -54,7 +58,11 @@ export type SceneWidgetType =
   | 'tabview'
   | 'tileview'
   | 'msgbox'
-  | 'menu';
+  | 'menu'
+  | 'table'
+  | 'calendar'
+  | 'canvas'
+  | 'chart';
 
 /**
  * Fields every scene node shares, mirroring {@link LvObjectOptions}
@@ -479,6 +487,159 @@ export interface SceneMenuNode extends SceneNodeBase {
   readonly headerStyle?: StyleSet;
 }
 
+/** Flags for one cell of a `table` node. */
+export interface SceneTableCellFlags {
+  readonly row: number;
+  readonly col: number;
+  readonly mergeRight?: boolean;
+  readonly crop?: boolean;
+}
+
+/** A `Table` (see `src/widgets/Table.ts`). */
+export interface SceneTableNode extends SceneNodeBase {
+  readonly type: 'table';
+  /** Cell text by row then column; sets the size of the table. */
+  readonly cells?: readonly (readonly string[])[];
+  readonly rows?: number;
+  readonly columns?: number;
+  readonly columnWidths?: readonly number[];
+  readonly defaultColumnWidth?: number;
+  readonly minRowHeight?: number;
+  readonly headerRows?: number;
+  /** Flags for individual cells, by position. */
+  readonly cellFlags?: readonly SceneTableCellFlags[];
+  readonly cellStyle?: StyleSet;
+  readonly headerStyle?: StyleSet;
+}
+
+/** A `Calendar` (see `src/widgets/Calendar.ts`). A date is `{ "year": 2026, "month": 11, "day": 22 }` with the month 1 to 12. */
+export interface SceneCalendarNode extends SceneNodeBase {
+  readonly type: 'calendar';
+  readonly year?: number;
+  readonly month?: number;
+  readonly today?: CalendarDate;
+  readonly selected?: CalendarDate;
+  readonly highlighted?: readonly CalendarDate[];
+  readonly firstDayOfWeek?: FirstDayOfWeek;
+  readonly header?: CalendarHeader;
+  readonly yearRange?: readonly [number, number];
+  readonly headerHeight?: number;
+  readonly weekdayHeight?: number;
+  readonly headerStyle?: StyleSet;
+  readonly dayStyle?: StyleSet;
+}
+
+/** One drawing step of a `canvas` node. `op` picks the call; the rest mirror the `Canvas` method's arguments. */
+export type SceneCanvasOp =
+  | { readonly op: 'fill'; readonly color: string; readonly opacity?: number }
+  | {
+      readonly op: 'rect';
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+      readonly color?: string;
+      readonly opacity?: number;
+      readonly radius?: number;
+    }
+  | {
+      readonly op: 'strokeRect';
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+      readonly color?: string;
+      readonly lineWidth?: number;
+      readonly opacity?: number;
+      readonly radius?: number;
+    }
+  | {
+      readonly op: 'circle';
+      readonly x: number;
+      readonly y: number;
+      readonly radius: number;
+      readonly color?: string;
+      readonly opacity?: number;
+    }
+  | {
+      readonly op: 'line';
+      readonly x1: number;
+      readonly y1: number;
+      readonly x2: number;
+      readonly y2: number;
+      readonly color?: string;
+      readonly lineWidth?: number;
+      readonly opacity?: number;
+      readonly rounded?: boolean;
+    }
+  | {
+      readonly op: 'arc';
+      readonly x: number;
+      readonly y: number;
+      readonly radius: number;
+      readonly startAngle: number;
+      readonly endAngle: number;
+      readonly color?: string;
+      readonly lineWidth?: number;
+      readonly opacity?: number;
+      readonly rounded?: boolean;
+    }
+  | {
+      readonly op: 'text';
+      readonly text: string;
+      readonly x: number;
+      readonly y: number;
+      readonly color?: string;
+      readonly fontSize?: number;
+      readonly align?: 'left' | 'center' | 'right';
+      readonly opacity?: number;
+    }
+  | {
+      readonly op: 'pixel';
+      readonly x: number;
+      readonly y: number;
+      readonly color: string;
+      readonly opacity?: number;
+    };
+
+/** A `Canvas` (see `src/widgets/Canvas.ts`): a buffer drawn on by running `draw` in order. */
+export interface SceneCanvasNode extends SceneNodeBase {
+  readonly type: 'canvas';
+  readonly bufferWidth?: number;
+  readonly bufferHeight?: number;
+  readonly backgroundColor?: string;
+  readonly draw?: readonly SceneCanvasOp[];
+}
+
+/** One series of a `chart` node. A line or bar series gives `values` (`null` for a gap); a scatter series gives `points`. */
+export interface SceneChartSeries {
+  readonly color?: string;
+  readonly values?: readonly ChartValue[];
+  readonly points?: readonly { readonly x: number; readonly y: number }[];
+  readonly hidden?: boolean;
+}
+
+/** A `Chart` (see `src/widgets/Chart.ts`). */
+export interface SceneChartNode extends SceneNodeBase {
+  readonly type: 'chart';
+  readonly chartType?: ChartType;
+  readonly pointCount?: number;
+  readonly yMin?: number;
+  readonly yMax?: number;
+  readonly xMin?: number;
+  readonly xMax?: number;
+  readonly horizontalDivisions?: number;
+  readonly verticalDivisions?: number;
+  readonly updateMode?: ChartUpdateMode;
+  readonly lineWidth?: number;
+  readonly pointRadius?: number;
+  readonly groupGap?: number;
+  readonly seriesGap?: number;
+  readonly divisionColor?: string;
+  readonly divisionWidth?: number;
+  readonly series?: readonly SceneChartSeries[];
+}
+
 export type SceneNode =
   | SceneContainerNode
   | SceneLabelNode
@@ -507,7 +668,11 @@ export type SceneNode =
   | SceneTabviewNode
   | SceneTileviewNode
   | SceneMsgboxNode
-  | SceneMenuNode;
+  | SceneMenuNode
+  | SceneTableNode
+  | SceneCalendarNode
+  | SceneCanvasNode
+  | SceneChartNode;
 
 /**
  * A full screen: the root is always a container (matching `createSimulator`'s

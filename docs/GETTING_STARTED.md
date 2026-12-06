@@ -606,6 +606,103 @@ display.addItem('Brightness');
 menu.setPage(settings);
 ```
 
+### `Table`
+
+A grid of text cells (`lv_table`). Make it from `cells` (text by row then column)
+or a `rows` x `columns` count, and set text later with `setCell(row, col, text)`,
+which grows the table to include the cell. Columns are `columnWidths` wide
+(100 by default, or `defaultColumnWidth`); text wraps to the cell's width and the
+row grows to fit it, or with the `crop` flag stays on one line and is cut off at the
+edge. A cell with `mergeRight` merges into the one on its right, so its text spans
+both columns (`setCellFlags(row, col, { mergeRight: true, crop: true })`). The
+first `headerRows` rows use `headerStyle`. The table scrolls when its content is
+larger than it is. Click a cell to select it: `valueChanged` fires and
+`selectedCell` says which (a merged cell is selected as its leftmost cell); a drag
+scrolls instead of selecting. With focus, the arrow keys move the selection.
+`cellStyle` is the cells' `LV_PART_ITEMS` (`states.pressed` for the cell being
+pressed, `states.checked` for the selected one). The first frame wraps text with an
+estimate of the font's width and the next uses the real one.
+
+```ts
+const prices = new Table({
+  width: 320,
+  height: 160,
+  headerRows: 1,
+  columnWidths: [160, 60, 100],
+  cells: [
+    ['Item', 'Qty', 'Price'],
+    ['Apple', '3', '$1.20'],
+  ],
+});
+prices.addEventListener('valueChanged', () => console.log(prices.selectedCell));
+```
+
+### `Calendar`
+
+A month view (`lv_calendar`): weekday labels over a grid of six weeks, with the days
+of the neighbouring months dimmed (clicking one moves to its month). It never reads
+the clock, so pass `today` to ring it; `selected` is the filled day and `highlighted`
+marks dates such as days with events. Dates are `{ year, month, day }` with the
+month 1 to 12. `year` and `month` choose what is shown first (the selected or
+today's month by default), `firstDayOfWeek` is 0 for Sunday (the default) or 1 for
+Monday and so on, and `setShownMonth(year, month)` and `selectDate(date)` drive it
+from code. Click a day to select it (`valueChanged` fires, `selectedDate` says
+which). The header changes month with arrows (`header: 'arrow'`, the default) or with a
+month and a year dropdown (`header: 'dropdown'`, with `yearRange` for the years
+offered). With focus the arrow keys move the selection a day or a week and
+PageUp/PageDown change month. `headerStyle` and `dayStyle` restyle it (`dayStyle`
+states: `pressed`, `checked` for the selected day, `disabled` for other months' days).
+
+```ts
+const calendar = new Calendar({
+  width: 336,
+  height: 260,
+  today: { year: 2026, month: 11, day: 22 },
+  highlighted: [{ year: 2026, month: 11, day: 5 }],
+});
+calendar.addEventListener('valueChanged', () => console.log(calendar.selectedDate));
+```
+
+### `Chart`
+
+Plots data series as lines, bars or scatter points (`lv_chart`). Choose with
+`chartType` (`'line'` by default, `'bar'` or `'scatter'`), give each series room for
+`pointCount` values, and set the y range with `yMin` and `yMax` (0 to 100 by default;
+scatter charts also have `xMin` and `xMax`). `addSeries({ color, values })` returns a
+series; fill it with `setValues`, `setValueAt` or live with `setNextValue`, which
+drops the oldest point (`updateMode: 'shift'`, the default) or overwrites it in place
+(`'circular'`, drawn oldest first). A `null` value is a gap and breaks the line. A
+scatter series takes `setNextPoint(series, x, y)`. `horizontalDivisions` and
+`verticalDivisions` are the grid lines, edges included. Press a chart and
+`pressedPoint` is the bar group, nearest line point or nearest scatter point under the
+pointer. Set `series.hidden` to leave a series out without losing its data. Values
+outside the range are clipped. There are no axis ticks or cursors: put a `Scale` or
+`Label`s beside the chart.
+
+```ts
+const chart = new Chart({ width: 336, height: 160, pointCount: 8 });
+const temperature = chart.addSeries({ color: '#f44336' });
+setInterval(() => chart.setNextValue(temperature, Math.random() * 100), 1000);
+```
+
+### `Canvas`
+
+A surface you draw on from code (`lv_canvas`). The pixels live in an off-screen
+buffer the size of the widget (or `bufferWidth` by `bufferHeight`), drawn 1:1 from
+the widget's top-left and never smoothed. Draw with `fillBackground`, `setPixel`,
+`fillRect`, `strokeRect`, `fillCircle`, `drawLine`, `drawArc` (degrees clockwise,
+0 at 3 o'clock), `drawText` and `drawImage`; `getPixel` reads one back, `clear`
+erases, and `context` is the raw 2D context for anything else. Drawing is permanent
+until cleared, and the widget's own border is hidden under the buffer. The buffer is
+an `OffscreenCanvas` where there is one; pass `createBuffer` to use another, or where
+a host cannot make one every call does nothing.
+
+```ts
+const canvas = new Canvas({ width: 200, height: 100, backgroundColor: '#fafafa' });
+canvas.fillRect(10, 10, 60, 40, { color: '#2196f3', radius: 8 });
+canvas.drawText('Hello', 100, 30, { fontSize: 18 });
+```
+
 ## Styling & state
 
 Every widget's paint properties are a **`StyleSet`** (`src/style/Style.ts`)
@@ -760,7 +857,10 @@ through a flex/grid `layout`; manually positioned children are measured
 against the border box. Per-object flags: `hidden`, `clickable`, `floating`,
 `ignoreLayout` (the last two keep a child out of flex/grid layout) and
 `topLayer` (paints the object and its subtree above everything else and tests
-it for clicks first, as an open `Dropdown` list needs).
+it for clicks first, as an open `Dropdown` list needs). `lastPointer` is where the
+pointer last pressed or released on an object, in its own coordinates (they follow a
+scrolling parent), so a `clicked` listener can tell which part was hit without the
+widget taking over dragging, which would stop it scrolling.
 
 ## Focus & keyboard input
 

@@ -102,6 +102,11 @@ export type {
   SceneBarNode,
   SceneButtonMatrixNode,
   SceneButtonNode,
+  SceneCalendarNode,
+  SceneCanvasNode,
+  SceneCanvasOp,
+  SceneChartNode,
+  SceneChartSeries,
   SceneCheckboxNode,
   SceneContainerNode,
   SceneDropdownNode,
@@ -130,6 +135,8 @@ export type {
   SceneSpinboxNode,
   SceneSpinnerNode,
   SceneTab,
+  SceneTableCellFlags,
+  SceneTableNode,
   SceneTabviewNode,
   SceneTile,
   SceneTileviewNode,
@@ -274,6 +281,69 @@ export { Msgbox } from './widgets/Msgbox.js';
 export type { MsgboxOptions } from './widgets/Msgbox.js';
 export { Menu, MenuColumn, MenuItem, MenuPage, MenuSection } from './widgets/Menu.js';
 export type { MenuItemOptions, MenuOptions } from './widgets/Menu.js';
+export { Table } from './widgets/Table.js';
+export type { TableCellFlags, TableCellRect, TableOptions } from './widgets/Table.js';
+export {
+  cellAtPoint,
+  cellWidth,
+  computeRowHeights,
+  offsetsOf,
+  ownerOf,
+  spanOf,
+  totalOf,
+} from './widgets/tableMath.js';
+export type { MergesRight, TableCellRef } from './widgets/tableMath.js';
+export { Calendar } from './widgets/Calendar.js';
+export type { CalendarHeader, CalendarOptions } from './widgets/Calendar.js';
+export {
+  GRID_COLUMNS,
+  GRID_ROWS,
+  MONTH_NAMES,
+  addDays,
+  calendarGeometry,
+  dayOfWeek,
+  daysInMonth,
+  gridCellAt,
+  gridCellRect,
+  isLeapYear,
+  monthGrid,
+  sameDate,
+  shiftMonth,
+  weekdayLabels,
+} from './widgets/calendarMath.js';
+export type {
+  CalendarDate,
+  CalendarGeometry,
+  CalendarRect,
+  FirstDayOfWeek,
+  GridDay,
+} from './widgets/calendarMath.js';
+export { Canvas, createDefaultCanvasBuffer } from './widgets/Canvas.js';
+export type {
+  CanvasBuffer,
+  CanvasBufferFactory,
+  CanvasFillOptions,
+  CanvasImageOptions,
+  CanvasOptions,
+  CanvasStrokeOptions,
+  CanvasTextOptions,
+} from './widgets/Canvas.js';
+export { CHART_SERIES_COLORS, Chart } from './widgets/Chart.js';
+export type { ChartOptions, ChartSeries, ChartSeriesOptions, ChartType } from './widgets/Chart.js';
+export {
+  appendValue,
+  barSlot,
+  divisionPositions,
+  groupAt,
+  lineX,
+  nearestLinePoint,
+  orderedIndex,
+  resizeValues,
+  splitRuns,
+  valueToX,
+  valueToY,
+} from './widgets/chartMath.js';
+export type { BarSlot, ChartRect, ChartUpdateMode, ChartValue } from './widgets/chartMath.js';
 export { Container } from './widgets/Container.js';
 export type { ContainerLayout, ContainerOptions } from './widgets/Container.js';
 export { Label } from './widgets/Label.js';

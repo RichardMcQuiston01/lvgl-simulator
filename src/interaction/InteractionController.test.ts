@@ -3,6 +3,7 @@ import { LvObject } from '../core/LvObject.js';
 import { createAnimationEngine } from '../animation/Animation.js';
 import { FocusGroup } from '../focus/FocusGroup.js';
 import { createFakeCanvas } from '../testing/fakeCanvas.js';
+import { createFakeCanvasContext } from '../testing/fakeCanvasContext.js';
 import { attachInteraction } from './InteractionController.js';
 import type { PointerDraggable } from './PointerDraggable.js';
 
@@ -392,5 +393,45 @@ describe('review fixes', () => {
 
     expect(list.scrolling).toBe(true);
     expect(engine.activeCount).toBe(1);
+  });
+});
+
+describe('attachInteraction pointer position', () => {
+  it('records where the pointer pressed and released on the object, in its own coordinates', () => {
+    const canvas = createFakeCanvas();
+    const screen = new LvObject({ width: 200, height: 200 });
+    const target = new LvObject({ x: 50, y: 40, width: 100, height: 100 });
+    screen.addChild(target);
+    attachInteraction(canvas, screen, vi.fn());
+    const seen: ({ x: number; y: number } | undefined)[] = [];
+    target.addEventListener('pressed', () => seen.push(target.lastPointer));
+    target.addEventListener('released', () => seen.push(target.lastPointer));
+
+    canvas.dispatch('pointerdown', { pointerId: 1, offsetX: 60, offsetY: 55, timeStamp: 0 });
+    canvas.dispatch('pointerup', { pointerId: 1, offsetX: 70, offsetY: 65, timeStamp: 10 });
+
+    expect(seen).toEqual([
+      { x: 10, y: 15 },
+      { x: 20, y: 25 },
+    ]);
+  });
+
+  it('measures from a scrolled parent, so the position moves with the content', () => {
+    const canvas = createFakeCanvas();
+    const screen = new LvObject({ width: 100, height: 100 });
+    const list = new LvObject({ width: 100, height: 100 });
+    const row = new LvObject({ y: 150, width: 100, height: 40 });
+    list.addChild(row);
+    screen.addChild(list);
+    list.render(createFakeCanvasContext());
+    // The content is 190 tall in a 100 viewport, so it can scroll by at most 90.
+    list.scrollTo(0, 90);
+    expect(list.scrollY).toBe(90);
+    attachInteraction(canvas, screen, vi.fn());
+
+    // The row sits at y 150 in the content, which is y 60 on screen once scrolled by 90.
+    canvas.dispatch('pointerdown', { pointerId: 1, offsetX: 30, offsetY: 70, timeStamp: 0 });
+
+    expect(row.lastPointer).toEqual({ x: 30, y: 10 });
   });
 });

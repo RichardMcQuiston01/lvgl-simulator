@@ -1,14 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Arc } from '../widgets/Arc.js';
 import { ArcLabel } from '../widgets/ArcLabel.js';
 import { Bar } from '../widgets/Bar.js';
 import { Button } from '../widgets/Button.js';
 import { ButtonMatrix } from '../widgets/ButtonMatrix.js';
+import { Calendar } from '../widgets/Calendar.js';
+import { Canvas } from '../widgets/Canvas.js';
+import { Chart } from '../widgets/Chart.js';
 import { Checkbox } from '../widgets/Checkbox.js';
 import { Dropdown } from '../widgets/Dropdown.js';
 import { List } from '../widgets/List.js';
 import { Menu } from '../widgets/Menu.js';
 import { Msgbox } from '../widgets/Msgbox.js';
+import { Table } from '../widgets/Table.js';
 import { Tabview } from '../widgets/Tabview.js';
 import { Tileview } from '../widgets/Tileview.js';
 import { Win } from '../widgets/Win.js';
@@ -30,6 +34,10 @@ import { Switch } from '../widgets/Switch.js';
 import { createFakeCanvasContext } from '../testing/fakeCanvasContext.js';
 import { loadScreen } from './loadScreen.js';
 import { SCENE_SCHEMA_VERSION, type Scene, type SceneNode } from './SceneSchema.js';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('loadScreen', () => {
   it('throws a descriptive error for an unsupported schema version', () => {
@@ -794,6 +802,171 @@ describe('loadScreen W4 widgets', () => {
         height: 120,
         pages: [{ id: 'a', title: 'A', items: [{ text: 'One' }] }],
       },
+    ]);
+    expect(() => root.render(createFakeCanvasContext())).not.toThrow();
+  });
+});
+
+describe('loadScreen W5 widgets', () => {
+  function load(children: SceneNode[]): Container {
+    return loadScreen({ version: SCENE_SCHEMA_VERSION, width: 400, height: 400, children });
+  }
+
+  it('builds a Table with its cells, widths, header rows and per-cell flags', () => {
+    const table = load([
+      {
+        type: 'table',
+        width: 240,
+        height: 120,
+        cells: [
+          ['Name', 'Qty'],
+          ['Apple', '3'],
+        ],
+        columnWidths: [150, 60],
+        headerRows: 1,
+        cellFlags: [
+          { row: 0, col: 0, mergeRight: true },
+          { row: 1, col: 0, crop: true },
+        ],
+      },
+    ]).children[0] as Table;
+    expect(table).toBeInstanceOf(Table);
+    expect(table.rowCount).toBe(2);
+    expect(table.cell(1, 0)).toBe('Apple');
+    expect(table.columnWidth(0)).toBe(150);
+    expect(table.headerRows).toBe(1);
+    expect(table.cellFlags(0, 0)).toMatchObject({ mergeRight: true });
+    expect(table.cellFlags(1, 0)).toMatchObject({ crop: true });
+  });
+
+  it('builds a Table from a row and column count', () => {
+    const table = load([{ type: 'table', width: 100, height: 50, rows: 2, columns: 3 }])
+      .children[0] as Table;
+    expect(table.rowCount).toBe(2);
+    expect(table.columnCount).toBe(3);
+  });
+
+  it('builds a Calendar with its dates and settings', () => {
+    const calendar = load([
+      {
+        type: 'calendar',
+        width: 210,
+        height: 280,
+        year: 2026,
+        month: 11,
+        today: { year: 2026, month: 11, day: 22 },
+        selected: { year: 2026, month: 11, day: 3 },
+        highlighted: [{ year: 2026, month: 11, day: 5 }],
+        firstDayOfWeek: 1,
+        header: 'dropdown',
+        yearRange: [2020, 2030],
+      },
+    ]).children[0] as Calendar;
+    expect(calendar).toBeInstanceOf(Calendar);
+    expect(calendar).toMatchObject({
+      year: 2026,
+      month: 11,
+      firstDayOfWeek: 1,
+      headerMode: 'dropdown',
+    });
+    expect(calendar.selectedDate).toEqual({ year: 2026, month: 11, day: 3 });
+    expect(calendar.isHighlighted({ year: 2026, month: 11, day: 5 })).toBe(true);
+    expect(calendar.today).toEqual({ year: 2026, month: 11, day: 22 });
+  });
+
+  it('builds a Canvas and runs its drawing steps in order', () => {
+    const bufferContext = createFakeCanvasContext();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      bufferContext as unknown as ReturnType<HTMLCanvasElement['getContext']>,
+    );
+    const canvas = load([
+      {
+        type: 'canvas',
+        width: 120,
+        height: 80,
+        backgroundColor: '#ffffff',
+        draw: [
+          { op: 'rect', x: 1, y: 2, width: 3, height: 4, color: '#ff0000' },
+          { op: 'line', x1: 0, y1: 0, x2: 5, y2: 5, lineWidth: 2 },
+          { op: 'arc', x: 20, y: 20, radius: 10, startAngle: 0, endAngle: 180 },
+          { op: 'text', text: 'Hi', x: 5, y: 5, align: 'center' },
+          { op: 'circle', x: 9, y: 9, radius: 3 },
+          { op: 'strokeRect', x: 1, y: 1, width: 5, height: 5 },
+          { op: 'pixel', x: 7, y: 7, color: '#00ff00' },
+          { op: 'fill', color: '#000000' },
+        ],
+      },
+    ]).children[0] as Canvas;
+    expect(canvas).toBeInstanceOf(Canvas);
+    expect(canvas.hasBuffer).toBe(true);
+    expect(bufferContext.fillRect).toHaveBeenCalledWith(1, 2, 3, 4);
+    expect(bufferContext.lineTo).toHaveBeenCalledWith(5, 5);
+    expect(bufferContext.arc).toHaveBeenCalledWith(20, 20, 10, 0, Math.PI);
+    expect(bufferContext.fillText).toHaveBeenCalledWith('Hi', 5, 5);
+    expect(bufferContext.strokeRect).toHaveBeenCalledWith(1, 1, 5, 5);
+    expect(bufferContext.fillRect).toHaveBeenLastCalledWith(0, 0, 120, 80);
+  });
+
+  it('builds a Chart with its series', () => {
+    const chart = load([
+      {
+        type: 'chart',
+        width: 200,
+        height: 100,
+        chartType: 'bar',
+        pointCount: 3,
+        yMin: -10,
+        yMax: 10,
+        series: [
+          { color: '#ff0000', values: [1, null, 3] },
+          { values: [4], hidden: true },
+        ],
+      },
+    ]).children[0] as Chart;
+    expect(chart).toBeInstanceOf(Chart);
+    expect(chart).toMatchObject({ chartType: 'bar', pointCount: 3, yMin: -10, yMax: 10 });
+    expect(chart.series).toHaveLength(2);
+    expect(chart.series[0]).toMatchObject({ color: '#ff0000', values: [1, null, 3] });
+    expect(chart.series[1]).toMatchObject({ hidden: true, values: [4, null, null] });
+  });
+
+  it('builds scatter series from points', () => {
+    const chart = load([
+      {
+        type: 'chart',
+        width: 200,
+        height: 100,
+        chartType: 'scatter',
+        pointCount: 2,
+        series: [
+          {
+            points: [
+              { x: 10, y: 20 },
+              { x: 30, y: 40 },
+            ],
+          },
+        ],
+      },
+    ]).children[0] as Chart;
+    expect(chart.series[0]?.xValues).toEqual([10, 30]);
+    expect(chart.series[0]?.values).toEqual([20, 40]);
+  });
+
+  it('names the new types in the unknown-type error', () => {
+    const scene: Scene = {
+      version: SCENE_SCHEMA_VERSION,
+      width: 10,
+      height: 10,
+      children: [{ type: 'nope', width: 1, height: 1 } as unknown as SceneNode],
+    };
+    expect(() => loadScreen(scene)).toThrow(/menu, table, calendar, canvas, chart/);
+  });
+
+  it('renders every W5 widget so far without throwing', () => {
+    const root = load([
+      { type: 'table', width: 200, height: 100, cells: [['a', 'b']] },
+      { type: 'calendar', width: 210, height: 280, today: { year: 2026, month: 11, day: 22 } },
+      { type: 'chart', width: 200, height: 100, series: [{ values: [1, 2, 3] }] },
     ]);
     expect(() => root.render(createFakeCanvasContext())).not.toThrow();
   });

@@ -189,12 +189,12 @@ version, with a CHANGELOG entry.
 - [x] `Win` — header, title, buttons, content
 - [x] `Menu` — sidebar/main pages, back button, separators, sections
 
-### Phase W5: Data widgets
+### Phase W5: Data widgets — done
 
-- [ ] `Table` — rows/columns, cell ctrl flags, column widths, merging
-- [ ] `Chart` — line, bar, scatter; series, axes, ticks, cursors, zoom
-- [ ] `Calendar` — month view, highlighted dates, header (arrow/dropdown)
-- [ ] `Canvas` — draw API (rect, line, arc, text, image) over an offscreen buffer
+- [x] `Table` — rows/columns, cell ctrl flags, column widths, merging
+- [x] `Chart` — line, bar, scatter; series, gaps, division lines, shifting/circular updates (axis ticks, cursors and zoom are not covered; LVGL 9 draws ticks with `Scale`)
+- [x] `Calendar` — month view, highlighted dates, header (arrow/dropdown)
+- [x] `Canvas` — draw API (rect, line, arc, text, image) over an offscreen buffer
 
 ### Phase W6: Media and extras (optional, size-gated)
 

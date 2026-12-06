@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 0.7.0 - 2026-12-06
+
+- Widget expansion W5, part one: new `Table` and `Calendar` widgets, each with a JSON scene node type (additive; schema version unchanged), docs, unit tests and a new visual regression fixture (`e2e/w5-widgets.spec.ts`) and a real-browser interaction test (`e2e/w5-input.spec.ts`: selecting a table cell, a drag scrolling instead of selecting, wheel scrolling, calendar day and arrow clicks, keyboard selection, and the month dropdown header). `Chart` and `Canvas` follow in a second part (below).
+  - `Table`: wrapped or cropped text, merge-right cells, per-column widths, header rows, selection by click or arrow keys, and only the rows in view are painted.
+  - `Calendar`: a month grid with today, selected and highlighted days, a Monday- or Sunday-first week, and an arrow or month/year dropdown header. It never reads the clock; pass `today` in.
+  - New `LvObject.lastPointer`: the pointer controller records where the pointer last pressed or released on an object, in its own coordinates, so a widget that must scroll yet needs to know what was hit (a table cell) can read it from `clicked` without implementing `PointerDraggable`.
+  - Known limits: `Table` wraps its first frame with an estimate of the font's width and the next with the real one, and has no column resizing or sorting; `Calendar` uses English month and weekday names.
+- Widget expansion W5, part two: new `Chart` and `Canvas` widgets, each with a JSON scene node type (additive; schema version unchanged), docs, unit tests and a visual regression fixture (`e2e/w5-chart.spec.ts`, which also clicks a bar to check `pressedPoint`).
+  - `Chart`: line, bar and scatter types, any number of series with gaps, a configurable y range, division lines, and live updates that shift or wrap (circular, drawn oldest first); `pressedPoint` reports the bar group, line point or scatter point last pressed.
+  - `Canvas`: an off-screen buffer drawn from code (rect, circle, line, arc, text, image, pixel) and painted 1:1 without smoothing; the `canvas` scene node runs a list of drawing steps. Where the host cannot make a canvas the drawing calls do nothing instead of throwing.
+  - Known limits: `Chart` has no axis tick labels, cursors or zoom (LVGL 9 draws ticks with `Scale`); `Canvas` hides the widget's own border under the buffer, as LVGL does.
+
 ## 0.6.0 - 2026-11-30
 
 - Widget expansion W4: new `Win`, `Tabview`, `Tileview`, `Msgbox` and `Menu` widgets, each with a JSON scene node type (additive; schema version unchanged), docs, unit tests and a new visual regression fixture (`e2e/w4-widgets.spec.ts`) and a real-browser interaction test (`e2e/w4-input.spec.ts`: tab click and swipe, tile swipes, window button, menu navigation, and a modal message box blocking what is under it).
