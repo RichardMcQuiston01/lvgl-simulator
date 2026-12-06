@@ -18,6 +18,8 @@ export function createFakeCanvasContext(): CanvasRenderingContext2D {
     textAlign: '',
     textBaseline: '',
     fillRect: vi.fn(),
+    strokeRect: vi.fn(),
+    getImageData: vi.fn(() => ({ data: new Uint8ClampedArray([0, 0, 0, 0]) })),
     clearRect: vi.fn(),
     scale: vi.fn(),
     translate: vi.fn(),

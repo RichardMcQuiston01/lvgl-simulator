@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Arc } from '../widgets/Arc.js';
 import { ArcLabel } from '../widgets/ArcLabel.js';
 import { Bar } from '../widgets/Bar.js';
 import { Button } from '../widgets/Button.js';
 import { ButtonMatrix } from '../widgets/ButtonMatrix.js';
 import { Calendar } from '../widgets/Calendar.js';
+import { Canvas } from '../widgets/Canvas.js';
 import { Checkbox } from '../widgets/Checkbox.js';
 import { Dropdown } from '../widgets/Dropdown.js';
 import { List } from '../widgets/List.js';
@@ -32,6 +33,10 @@ import { Switch } from '../widgets/Switch.js';
 import { createFakeCanvasContext } from '../testing/fakeCanvasContext.js';
 import { loadScreen } from './loadScreen.js';
 import { SCENE_SCHEMA_VERSION, type Scene, type SceneNode } from './SceneSchema.js';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('loadScreen', () => {
   it('throws a descriptive error for an unsupported schema version', () => {
@@ -868,6 +873,39 @@ describe('loadScreen W5 widgets', () => {
     expect(calendar.today).toEqual({ year: 2026, month: 11, day: 22 });
   });
 
+  it('builds a Canvas and runs its drawing steps in order', () => {
+    const bufferContext = createFakeCanvasContext();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      bufferContext as unknown as ReturnType<HTMLCanvasElement['getContext']>,
+    );
+    const canvas = load([
+      {
+        type: 'canvas',
+        width: 120,
+        height: 80,
+        backgroundColor: '#ffffff',
+        draw: [
+          { op: 'rect', x: 1, y: 2, width: 3, height: 4, color: '#ff0000' },
+          { op: 'line', x1: 0, y1: 0, x2: 5, y2: 5, lineWidth: 2 },
+          { op: 'arc', x: 20, y: 20, radius: 10, startAngle: 0, endAngle: 180 },
+          { op: 'text', text: 'Hi', x: 5, y: 5, align: 'center' },
+          { op: 'circle', x: 9, y: 9, radius: 3 },
+          { op: 'strokeRect', x: 1, y: 1, width: 5, height: 5 },
+          { op: 'pixel', x: 7, y: 7, color: '#00ff00' },
+          { op: 'fill', color: '#000000' },
+        ],
+      },
+    ]).children[0] as Canvas;
+    expect(canvas).toBeInstanceOf(Canvas);
+    expect(canvas.hasBuffer).toBe(true);
+    expect(bufferContext.fillRect).toHaveBeenCalledWith(1, 2, 3, 4);
+    expect(bufferContext.lineTo).toHaveBeenCalledWith(5, 5);
+    expect(bufferContext.arc).toHaveBeenCalledWith(20, 20, 10, 0, Math.PI);
+    expect(bufferContext.fillText).toHaveBeenCalledWith('Hi', 5, 5);
+    expect(bufferContext.strokeRect).toHaveBeenCalledWith(1, 1, 5, 5);
+    expect(bufferContext.fillRect).toHaveBeenLastCalledWith(0, 0, 120, 80);
+  });
+
   it('names the new types in the unknown-type error', () => {
     const scene: Scene = {
       version: SCENE_SCHEMA_VERSION,
@@ -875,7 +913,7 @@ describe('loadScreen W5 widgets', () => {
       height: 10,
       children: [{ type: 'nope', width: 1, height: 1 } as unknown as SceneNode],
     };
-    expect(() => loadScreen(scene)).toThrow(/menu, table, calendar/);
+    expect(() => loadScreen(scene)).toThrow(/menu, table, calendar, canvas/);
   });
 
   it('renders every W5 widget so far without throwing', () => {

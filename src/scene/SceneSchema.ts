@@ -58,7 +58,8 @@ export type SceneWidgetType =
   | 'msgbox'
   | 'menu'
   | 'table'
-  | 'calendar';
+  | 'calendar'
+  | 'canvas';
 
 /**
  * Fields every scene node shares, mirroring {@link LvObjectOptions}
@@ -525,6 +526,88 @@ export interface SceneCalendarNode extends SceneNodeBase {
   readonly dayStyle?: StyleSet;
 }
 
+/** One drawing step of a `canvas` node. `op` picks the call; the rest mirror the `Canvas` method's arguments. */
+export type SceneCanvasOp =
+  | { readonly op: 'fill'; readonly color: string; readonly opacity?: number }
+  | {
+      readonly op: 'rect';
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+      readonly color?: string;
+      readonly opacity?: number;
+      readonly radius?: number;
+    }
+  | {
+      readonly op: 'strokeRect';
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+      readonly color?: string;
+      readonly lineWidth?: number;
+      readonly opacity?: number;
+      readonly radius?: number;
+    }
+  | {
+      readonly op: 'circle';
+      readonly x: number;
+      readonly y: number;
+      readonly radius: number;
+      readonly color?: string;
+      readonly opacity?: number;
+    }
+  | {
+      readonly op: 'line';
+      readonly x1: number;
+      readonly y1: number;
+      readonly x2: number;
+      readonly y2: number;
+      readonly color?: string;
+      readonly lineWidth?: number;
+      readonly opacity?: number;
+      readonly rounded?: boolean;
+    }
+  | {
+      readonly op: 'arc';
+      readonly x: number;
+      readonly y: number;
+      readonly radius: number;
+      readonly startAngle: number;
+      readonly endAngle: number;
+      readonly color?: string;
+      readonly lineWidth?: number;
+      readonly opacity?: number;
+      readonly rounded?: boolean;
+    }
+  | {
+      readonly op: 'text';
+      readonly text: string;
+      readonly x: number;
+      readonly y: number;
+      readonly color?: string;
+      readonly fontSize?: number;
+      readonly align?: 'left' | 'center' | 'right';
+      readonly opacity?: number;
+    }
+  | {
+      readonly op: 'pixel';
+      readonly x: number;
+      readonly y: number;
+      readonly color: string;
+      readonly opacity?: number;
+    };
+
+/** A `Canvas` (see `src/widgets/Canvas.ts`): a buffer drawn on by running `draw` in order. */
+export interface SceneCanvasNode extends SceneNodeBase {
+  readonly type: 'canvas';
+  readonly bufferWidth?: number;
+  readonly bufferHeight?: number;
+  readonly backgroundColor?: string;
+  readonly draw?: readonly SceneCanvasOp[];
+}
+
 export type SceneNode =
   | SceneContainerNode
   | SceneLabelNode
@@ -555,7 +638,8 @@ export type SceneNode =
   | SceneMsgboxNode
   | SceneMenuNode
   | SceneTableNode
-  | SceneCalendarNode;
+  | SceneCalendarNode
+  | SceneCanvasNode;
 
 /**
  * A full screen: the root is always a container (matching `createSimulator`'s

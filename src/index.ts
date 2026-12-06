@@ -103,6 +103,8 @@ export type {
   SceneButtonMatrixNode,
   SceneButtonNode,
   SceneCalendarNode,
+  SceneCanvasNode,
+  SceneCanvasOp,
   SceneCheckboxNode,
   SceneContainerNode,
   SceneDropdownNode,
@@ -314,6 +316,16 @@ export type {
   FirstDayOfWeek,
   GridDay,
 } from './widgets/calendarMath.js';
+export { Canvas, createDefaultCanvasBuffer } from './widgets/Canvas.js';
+export type {
+  CanvasBuffer,
+  CanvasBufferFactory,
+  CanvasFillOptions,
+  CanvasImageOptions,
+  CanvasOptions,
+  CanvasStrokeOptions,
+  CanvasTextOptions,
+} from './widgets/Canvas.js';
 export { Container } from './widgets/Container.js';
 export type { ContainerLayout, ContainerOptions } from './widgets/Container.js';
 export { Label } from './widgets/Label.js';

@@ -4,6 +4,7 @@ import { Bar } from '../widgets/Bar.js';
 import { Button } from '../widgets/Button.js';
 import { ButtonMatrix } from '../widgets/ButtonMatrix.js';
 import { Calendar } from '../widgets/Calendar.js';
+import { Canvas } from '../widgets/Canvas.js';
 import { Checkbox } from '../widgets/Checkbox.js';
 import { CheckboxGroup } from '../widgets/CheckboxGroup.js';
 import { Dropdown } from '../widgets/Dropdown.js';
@@ -38,6 +39,8 @@ import {
   type SceneButtonMatrixNode,
   type SceneButtonNode,
   type SceneCalendarNode,
+  type SceneCanvasNode,
+  type SceneCanvasOp,
   type SceneCheckboxNode,
   type SceneContainerNode,
   type SceneDropdownNode,
@@ -172,13 +175,15 @@ function buildNode(node: SceneNode, context: BuildContext): LvObject {
       return buildTable(node);
     case 'calendar':
       return buildCalendar(node);
+    case 'canvas':
+      return buildCanvas(node);
     default: {
       // Exhaustive in TypeScript; a real runtime guard for untyped JSON.
       const unknownType = (node as { readonly type?: unknown }).type;
       throw new Error(
         `Unknown scene node type ${JSON.stringify(unknownType)}. Supported types: ` +
           `container, label, button, checkbox, switch, slider, image, bar, arc, spinner, led, line, scale, ` +
-          `imagebutton, textarea, keyboard, spinbox, span, arclabel, dropdown, roller, buttonmatrix, list, win, tabview, tileview, msgbox, menu, table, calendar.`,
+          `imagebutton, textarea, keyboard, spinbox, span, arclabel, dropdown, roller, buttonmatrix, list, win, tabview, tileview, msgbox, menu, table, calendar, canvas.`,
       );
     }
   }
@@ -804,4 +809,65 @@ function buildCalendar(node: SceneCalendarNode): Calendar {
     headerStyle: node.headerStyle,
     dayStyle: node.dayStyle,
   });
+}
+
+/** Builds a `Canvas` and runs its drawing steps. */
+function buildCanvas(node: SceneCanvasNode): Canvas {
+  const canvas = new Canvas({
+    ...commonFields(node),
+    width: node.width,
+    height: node.height,
+    bufferWidth: node.bufferWidth,
+    bufferHeight: node.bufferHeight,
+    backgroundColor: node.backgroundColor,
+  });
+  for (const step of node.draw ?? []) {
+    runCanvasOp(canvas, step);
+  }
+  return canvas;
+}
+
+/** Runs one declarative drawing step on `canvas`. */
+function runCanvasOp(canvas: Canvas, step: SceneCanvasOp): void {
+  switch (step.op) {
+    case 'fill':
+      canvas.fillBackground(step.color, step.opacity);
+      break;
+    case 'rect':
+      canvas.fillRect(step.x, step.y, step.width, step.height, step);
+      break;
+    case 'strokeRect':
+      canvas.strokeRect(step.x, step.y, step.width, step.height, {
+        color: step.color,
+        width: step.lineWidth,
+        opacity: step.opacity,
+        radius: step.radius,
+      });
+      break;
+    case 'circle':
+      canvas.fillCircle(step.x, step.y, step.radius, step);
+      break;
+    case 'line':
+      canvas.drawLine(step.x1, step.y1, step.x2, step.y2, {
+        color: step.color,
+        width: step.lineWidth,
+        opacity: step.opacity,
+        rounded: step.rounded,
+      });
+      break;
+    case 'arc':
+      canvas.drawArc(step.x, step.y, step.radius, step.startAngle, step.endAngle, {
+        color: step.color,
+        width: step.lineWidth,
+        opacity: step.opacity,
+        rounded: step.rounded,
+      });
+      break;
+    case 'text':
+      canvas.drawText(step.text, step.x, step.y, step);
+      break;
+    case 'pixel':
+      canvas.setPixel(step.x, step.y, step.color, step.opacity);
+      break;
+  }
 }
