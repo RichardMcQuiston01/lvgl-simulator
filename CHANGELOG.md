@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.7.0 - 2026-12-06
+
 - Widget expansion W5, part one: new `Table` and `Calendar` widgets, each with a JSON scene node type (additive; schema version unchanged), docs, unit tests and a new visual regression fixture (`e2e/w5-widgets.spec.ts`) and a real-browser interaction test (`e2e/w5-input.spec.ts`: selecting a table cell, a drag scrolling instead of selecting, wheel scrolling, calendar day and arrow clicks, keyboard selection, and the month dropdown header). `Chart` and `Canvas` follow in a second part (below).
   - `Table`: wrapped or cropped text, merge-right cells, per-column widths, header rows, selection by click or arrow keys, and only the rows in view are painted.
   - `Calendar`: a month grid with today, selected and highlighted days, a Monday- or Sunday-first week, and an arrow or month/year dropdown header. It never reads the clock; pass `today` in.
