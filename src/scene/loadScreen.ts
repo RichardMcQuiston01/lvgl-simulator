@@ -5,6 +5,7 @@ import { Button } from '../widgets/Button.js';
 import { ButtonMatrix } from '../widgets/ButtonMatrix.js';
 import { Calendar } from '../widgets/Calendar.js';
 import { Canvas } from '../widgets/Canvas.js';
+import { Chart } from '../widgets/Chart.js';
 import { Checkbox } from '../widgets/Checkbox.js';
 import { CheckboxGroup } from '../widgets/CheckboxGroup.js';
 import { Dropdown } from '../widgets/Dropdown.js';
@@ -41,6 +42,7 @@ import {
   type SceneCalendarNode,
   type SceneCanvasNode,
   type SceneCanvasOp,
+  type SceneChartNode,
   type SceneCheckboxNode,
   type SceneContainerNode,
   type SceneDropdownNode,
@@ -177,13 +179,15 @@ function buildNode(node: SceneNode, context: BuildContext): LvObject {
       return buildCalendar(node);
     case 'canvas':
       return buildCanvas(node);
+    case 'chart':
+      return buildChart(node);
     default: {
       // Exhaustive in TypeScript; a real runtime guard for untyped JSON.
       const unknownType = (node as { readonly type?: unknown }).type;
       throw new Error(
         `Unknown scene node type ${JSON.stringify(unknownType)}. Supported types: ` +
           `container, label, button, checkbox, switch, slider, image, bar, arc, spinner, led, line, scale, ` +
-          `imagebutton, textarea, keyboard, spinbox, span, arclabel, dropdown, roller, buttonmatrix, list, win, tabview, tileview, msgbox, menu, table, calendar, canvas.`,
+          `imagebutton, textarea, keyboard, spinbox, span, arclabel, dropdown, roller, buttonmatrix, list, win, tabview, tileview, msgbox, menu, table, calendar, canvas, chart.`,
       );
     }
   }
@@ -870,4 +874,37 @@ function runCanvasOp(canvas: Canvas, step: SceneCanvasOp): void {
       canvas.setPixel(step.x, step.y, step.color, step.opacity);
       break;
   }
+}
+
+/** Builds a `Chart` and fills its series. */
+function buildChart(node: SceneChartNode): Chart {
+  const chart = new Chart({
+    ...commonFields(node),
+    width: node.width,
+    height: node.height,
+    chartType: node.chartType,
+    pointCount: node.pointCount,
+    yMin: node.yMin,
+    yMax: node.yMax,
+    xMin: node.xMin,
+    xMax: node.xMax,
+    horizontalDivisions: node.horizontalDivisions,
+    verticalDivisions: node.verticalDivisions,
+    updateMode: node.updateMode,
+    lineWidth: node.lineWidth,
+    pointRadius: node.pointRadius,
+    groupGap: node.groupGap,
+    seriesGap: node.seriesGap,
+    divisionColor: node.divisionColor,
+    divisionWidth: node.divisionWidth,
+  });
+  for (const definition of node.series ?? []) {
+    const series = chart.addSeries({ color: definition.color, values: definition.values });
+    series.hidden = definition.hidden ?? false;
+    // Appending in order fills a scatter series from its first point.
+    for (const point of definition.points ?? []) {
+      chart.setNextPoint(series, point.x, point.y);
+    }
+  }
+  return chart;
 }

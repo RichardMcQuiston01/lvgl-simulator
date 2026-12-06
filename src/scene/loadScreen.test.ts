@@ -6,6 +6,7 @@ import { Button } from '../widgets/Button.js';
 import { ButtonMatrix } from '../widgets/ButtonMatrix.js';
 import { Calendar } from '../widgets/Calendar.js';
 import { Canvas } from '../widgets/Canvas.js';
+import { Chart } from '../widgets/Chart.js';
 import { Checkbox } from '../widgets/Checkbox.js';
 import { Dropdown } from '../widgets/Dropdown.js';
 import { List } from '../widgets/List.js';
@@ -906,6 +907,51 @@ describe('loadScreen W5 widgets', () => {
     expect(bufferContext.fillRect).toHaveBeenLastCalledWith(0, 0, 120, 80);
   });
 
+  it('builds a Chart with its series', () => {
+    const chart = load([
+      {
+        type: 'chart',
+        width: 200,
+        height: 100,
+        chartType: 'bar',
+        pointCount: 3,
+        yMin: -10,
+        yMax: 10,
+        series: [
+          { color: '#ff0000', values: [1, null, 3] },
+          { values: [4], hidden: true },
+        ],
+      },
+    ]).children[0] as Chart;
+    expect(chart).toBeInstanceOf(Chart);
+    expect(chart).toMatchObject({ chartType: 'bar', pointCount: 3, yMin: -10, yMax: 10 });
+    expect(chart.series).toHaveLength(2);
+    expect(chart.series[0]).toMatchObject({ color: '#ff0000', values: [1, null, 3] });
+    expect(chart.series[1]).toMatchObject({ hidden: true, values: [4, null, null] });
+  });
+
+  it('builds scatter series from points', () => {
+    const chart = load([
+      {
+        type: 'chart',
+        width: 200,
+        height: 100,
+        chartType: 'scatter',
+        pointCount: 2,
+        series: [
+          {
+            points: [
+              { x: 10, y: 20 },
+              { x: 30, y: 40 },
+            ],
+          },
+        ],
+      },
+    ]).children[0] as Chart;
+    expect(chart.series[0]?.xValues).toEqual([10, 30]);
+    expect(chart.series[0]?.values).toEqual([20, 40]);
+  });
+
   it('names the new types in the unknown-type error', () => {
     const scene: Scene = {
       version: SCENE_SCHEMA_VERSION,
@@ -913,13 +959,14 @@ describe('loadScreen W5 widgets', () => {
       height: 10,
       children: [{ type: 'nope', width: 1, height: 1 } as unknown as SceneNode],
     };
-    expect(() => loadScreen(scene)).toThrow(/menu, table, calendar, canvas/);
+    expect(() => loadScreen(scene)).toThrow(/menu, table, calendar, canvas, chart/);
   });
 
   it('renders every W5 widget so far without throwing', () => {
     const root = load([
       { type: 'table', width: 200, height: 100, cells: [['a', 'b']] },
       { type: 'calendar', width: 210, height: 280, today: { year: 2026, month: 11, day: 22 } },
+      { type: 'chart', width: 200, height: 100, series: [{ values: [1, 2, 3] }] },
     ]);
     expect(() => root.render(createFakeCanvasContext())).not.toThrow();
   });

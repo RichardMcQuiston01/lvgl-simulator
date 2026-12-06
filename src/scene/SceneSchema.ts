@@ -7,6 +7,8 @@ import type { BarMode, BarOrientation } from '../widgets/Bar.js';
 import type { LinePoint } from '../widgets/Line.js';
 import type { ImageButtonState } from '../widgets/ImageButton.js';
 import type { ButtonControl } from '../widgets/buttonMatrixMath.js';
+import type { ChartType } from '../widgets/Chart.js';
+import type { ChartUpdateMode, ChartValue } from '../widgets/chartMath.js';
 import type { CalendarHeader } from '../widgets/Calendar.js';
 import type { CalendarDate, FirstDayOfWeek } from '../widgets/calendarMath.js';
 import type { DropdownDirection } from '../widgets/Dropdown.js';
@@ -59,7 +61,8 @@ export type SceneWidgetType =
   | 'menu'
   | 'table'
   | 'calendar'
-  | 'canvas';
+  | 'canvas'
+  | 'chart';
 
 /**
  * Fields every scene node shares, mirroring {@link LvObjectOptions}
@@ -608,6 +611,35 @@ export interface SceneCanvasNode extends SceneNodeBase {
   readonly draw?: readonly SceneCanvasOp[];
 }
 
+/** One series of a `chart` node. A line or bar series gives `values` (`null` for a gap); a scatter series gives `points`. */
+export interface SceneChartSeries {
+  readonly color?: string;
+  readonly values?: readonly ChartValue[];
+  readonly points?: readonly { readonly x: number; readonly y: number }[];
+  readonly hidden?: boolean;
+}
+
+/** A `Chart` (see `src/widgets/Chart.ts`). */
+export interface SceneChartNode extends SceneNodeBase {
+  readonly type: 'chart';
+  readonly chartType?: ChartType;
+  readonly pointCount?: number;
+  readonly yMin?: number;
+  readonly yMax?: number;
+  readonly xMin?: number;
+  readonly xMax?: number;
+  readonly horizontalDivisions?: number;
+  readonly verticalDivisions?: number;
+  readonly updateMode?: ChartUpdateMode;
+  readonly lineWidth?: number;
+  readonly pointRadius?: number;
+  readonly groupGap?: number;
+  readonly seriesGap?: number;
+  readonly divisionColor?: string;
+  readonly divisionWidth?: number;
+  readonly series?: readonly SceneChartSeries[];
+}
+
 export type SceneNode =
   | SceneContainerNode
   | SceneLabelNode
@@ -639,7 +671,8 @@ export type SceneNode =
   | SceneMenuNode
   | SceneTableNode
   | SceneCalendarNode
-  | SceneCanvasNode;
+  | SceneCanvasNode
+  | SceneChartNode;
 
 /**
  * A full screen: the root is always a container (matching `createSimulator`'s
