@@ -194,6 +194,7 @@ export function attachInteraction(
     }
 
     options.focusGroup?.focus(hit);
+    hit.lastPointer = localPosition(hit, event.offsetX, event.offsetY);
     hit.pressed = true;
     hit.dispatchEvent('pressed');
     startLongPress(hit);
@@ -278,6 +279,7 @@ export function attachInteraction(
     }
 
     releasedObject.pressed = false;
+    releasedObject.lastPointer = localPosition(releasedObject, event.offsetX, event.offsetY);
     releasedObject.dispatchEvent('released');
 
     const direction = isPointerDraggable(releasedObject)
