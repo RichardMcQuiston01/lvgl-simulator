@@ -471,6 +471,48 @@ later in the list); a `{ "kind": "section" }` groups items under an optional
 `header` (`arrow`, `dropdown`), `yearRange` (`[first, last]` for the dropdown header),
 `headerHeight`, `weekdayHeight`, `headerStyle`, `dayStyle`.
 
+### `canvas`
+
+```json
+{
+  "type": "canvas",
+  "width": 200,
+  "height": 100,
+  "backgroundColor": "#fafafa",
+  "draw": [
+    { "op": "rect", "x": 10, "y": 10, "width": 60, "height": 40, "color": "#2196f3", "radius": 8 },
+    { "op": "text", "text": "Hello", "x": 100, "y": 30, "fontSize": 18 }
+  ]
+}
+```
+
+`bufferWidth`, `bufferHeight`, `backgroundColor` and `draw`, a list of steps run in
+order. Each has an `op`: `fill` (`color`), `rect` (`x`, `y`, `width`, `height`,
+`color`, `radius`), `strokeRect` (the same plus `lineWidth`), `circle` (`x`, `y`,
+`radius`, `color`), `line` (`x1`, `y1`, `x2`, `y2`, `color`, `lineWidth`, `rounded`),
+`arc` (`x`, `y`, `radius`, `startAngle`, `endAngle` in degrees clockwise from 3
+o'clock, plus the line options), `text` (`text`, `x`, `y`, `color`, `fontSize`,
+`align`) and `pixel` (`x`, `y`, `color`). Each also takes `opacity` (0 to 255).
+
+### `chart`
+
+```json
+{
+  "type": "chart",
+  "width": 336,
+  "height": 160,
+  "chartType": "line",
+  "pointCount": 4,
+  "series": [{ "color": "#f44336", "values": [10, 40, null, 70] }]
+}
+```
+
+`chartType` (`line`, `bar`, `scatter`), `pointCount`, `yMin`, `yMax`, `xMin`, `xMax`,
+`horizontalDivisions`, `verticalDivisions`, `updateMode` (`shift`, `circular`),
+`lineWidth`, `pointRadius`, `groupGap`, `seriesGap`, `divisionColor`,
+`divisionWidth`, and `series`: each has a `color`, `hidden`, and either `values` (a
+number, or `null` for a gap, per point) or, for scatter, `points` (`{ "x": 1, "y": 2 }`).
+
 ## Styling
 
 `style` is a `StyleSet` (`src/style/Style.ts`) — a plain, JSON-safe
