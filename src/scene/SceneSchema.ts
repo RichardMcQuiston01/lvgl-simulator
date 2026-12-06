@@ -7,6 +7,8 @@ import type { BarMode, BarOrientation } from '../widgets/Bar.js';
 import type { LinePoint } from '../widgets/Line.js';
 import type { ImageButtonState } from '../widgets/ImageButton.js';
 import type { ButtonControl } from '../widgets/buttonMatrixMath.js';
+import type { CalendarHeader } from '../widgets/Calendar.js';
+import type { CalendarDate, FirstDayOfWeek } from '../widgets/calendarMath.js';
 import type { DropdownDirection } from '../widgets/Dropdown.js';
 import type { KeyboardMode } from '../widgets/keyboardLayout.js';
 import type { ListItemKind } from '../widgets/List.js';
@@ -54,7 +56,9 @@ export type SceneWidgetType =
   | 'tabview'
   | 'tileview'
   | 'msgbox'
-  | 'menu';
+  | 'menu'
+  | 'table'
+  | 'calendar';
 
 /**
  * Fields every scene node shares, mirroring {@link LvObjectOptions}
@@ -479,6 +483,48 @@ export interface SceneMenuNode extends SceneNodeBase {
   readonly headerStyle?: StyleSet;
 }
 
+/** Flags for one cell of a `table` node. */
+export interface SceneTableCellFlags {
+  readonly row: number;
+  readonly col: number;
+  readonly mergeRight?: boolean;
+  readonly crop?: boolean;
+}
+
+/** A `Table` (see `src/widgets/Table.ts`). */
+export interface SceneTableNode extends SceneNodeBase {
+  readonly type: 'table';
+  /** Cell text by row then column; sets the size of the table. */
+  readonly cells?: readonly (readonly string[])[];
+  readonly rows?: number;
+  readonly columns?: number;
+  readonly columnWidths?: readonly number[];
+  readonly defaultColumnWidth?: number;
+  readonly minRowHeight?: number;
+  readonly headerRows?: number;
+  /** Flags for individual cells, by position. */
+  readonly cellFlags?: readonly SceneTableCellFlags[];
+  readonly cellStyle?: StyleSet;
+  readonly headerStyle?: StyleSet;
+}
+
+/** A `Calendar` (see `src/widgets/Calendar.ts`). A date is `{ "year": 2026, "month": 11, "day": 22 }` with the month 1 to 12. */
+export interface SceneCalendarNode extends SceneNodeBase {
+  readonly type: 'calendar';
+  readonly year?: number;
+  readonly month?: number;
+  readonly today?: CalendarDate;
+  readonly selected?: CalendarDate;
+  readonly highlighted?: readonly CalendarDate[];
+  readonly firstDayOfWeek?: FirstDayOfWeek;
+  readonly header?: CalendarHeader;
+  readonly yearRange?: readonly [number, number];
+  readonly headerHeight?: number;
+  readonly weekdayHeight?: number;
+  readonly headerStyle?: StyleSet;
+  readonly dayStyle?: StyleSet;
+}
+
 export type SceneNode =
   | SceneContainerNode
   | SceneLabelNode
@@ -507,7 +553,9 @@ export type SceneNode =
   | SceneTabviewNode
   | SceneTileviewNode
   | SceneMsgboxNode
-  | SceneMenuNode;
+  | SceneMenuNode
+  | SceneTableNode
+  | SceneCalendarNode;
 
 /**
  * A full screen: the root is always a container (matching `createSimulator`'s

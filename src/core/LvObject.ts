@@ -103,6 +103,14 @@ export class LvObject {
   scrollY = 0;
   /** True while a scroll gesture or throw is in progress; drives the `'active'` scrollbar mode. */
   scrolling = false;
+  /**
+   * Where the pointer last pressed or released on this object, in the object's
+   * own coordinates (so it moves with a scrolling parent). The interaction
+   * controller sets it just before dispatching `pressed` and `released`, so a
+   * `clicked` listener can tell which part of a widget was hit without the
+   * widget having to take over dragging (which would stop it scrolling).
+   */
+  lastPointer: { readonly x: number; readonly y: number } | undefined;
 
   private parentObject: LvObject | null = null;
   private readonly childObjects: LvObject[] = [];

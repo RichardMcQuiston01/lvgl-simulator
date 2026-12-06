@@ -431,6 +431,46 @@ later in the list); a `{ "kind": "section" }` groups items under an optional
 `title` (sections do not nest) and `{ "kind": "separator" }` is a divider. An
 `id` that names no page is an error that lists the ones that exist.
 
+### `table`
+
+```json
+{
+  "type": "table",
+  "width": 320,
+  "height": 160,
+  "headerRows": 1,
+  "columnWidths": [160, 60, 100],
+  "cells": [
+    ["Item", "Qty", "Price"],
+    ["Apple", "3", "$1.20"]
+  ],
+  "cellFlags": [{ "row": 0, "col": 0, "mergeRight": true }]
+}
+```
+
+`cells` (text by row then column) or `rows` and `columns`, `columnWidths`,
+`defaultColumnWidth`, `minRowHeight`, `headerRows`, `cellFlags` (each a `row`, a
+`col` and `mergeRight` and/or `crop`), `cellStyle`, `headerStyle`.
+
+### `calendar`
+
+```json
+{
+  "type": "calendar",
+  "width": 336,
+  "height": 260,
+  "today": { "year": 2026, "month": 11, "day": 22 },
+  "selected": { "year": 2026, "month": 11, "day": 11 },
+  "highlighted": [{ "year": 2026, "month": 11, "day": 5 }],
+  "firstDayOfWeek": 1
+}
+```
+
+`year` and `month` (shown first), `today`, `selected`, `highlighted` (dates are
+`{ year, month, day }`, the month 1 to 12), `firstDayOfWeek` (0 Sunday, 1 Monday, ...),
+`header` (`arrow`, `dropdown`), `yearRange` (`[first, last]` for the dropdown header),
+`headerHeight`, `weekdayHeight`, `headerStyle`, `dayStyle`.
+
 ## Styling
 
 `style` is a `StyleSet` (`src/style/Style.ts`) — a plain, JSON-safe
