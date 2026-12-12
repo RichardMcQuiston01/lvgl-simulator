@@ -30,6 +30,17 @@ runtime dependencies.
 - **JSON scenes:** build a UI from a versioned JSON schema via `loadScreen()`.
 - **Sharp rendering:** HiDPI-aware canvas; coordinates are always logical pixels.
 
+## Prerequisites
+
+- A browser (or a test environment such as jsdom with a canvas) that provides
+  the HTML5 `<canvas>` 2D API. The simulator draws to a canvas, so it does not
+  run on a server by itself.
+- A bundler or runtime that understands native ES modules. The package is ESM
+  only and has no runtime dependencies.
+- TypeScript, if you want the bundled type declarations (the smoke test
+  compiles them under `strict`). Node.js 22 or newer is needed only to develop
+  this repository.
+
 ## Installation
 
 ```bash
@@ -90,7 +101,13 @@ npm run typecheck
 npm run lint
 npm run format
 npm run build
+npm run smoke      # pack the package, install it into a clean project, import and type-check it (run build first)
 ```
+
+## Support
+
+Found a bug or want a widget added? [Open an issue](https://github.com/RichardMcQuiston01/lvgl-simulator/issues).
+For how to use the library, start with [Getting Started](./docs/GETTING_STARTED.md).
 
 ## Buy Me a Coffee
 
