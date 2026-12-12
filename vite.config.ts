@@ -8,4 +8,12 @@ export default defineConfig({
       '@lvgl-simulator': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./playground/index.html', import.meta.url)),
+        gallery: fileURLToPath(new URL('./playground/gallery.html', import.meta.url)),
+      },
+    },
+  },
 });
