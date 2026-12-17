@@ -531,6 +531,21 @@ number, or `null` for a gap, per point) or, for scatter, `points` (`{ "x": 1, "y
 `src` (the GIF's URL) and `autoStart`. Decoding needs `ImageDecoder`; where it is
 missing the placeholder box stays.
 
+### `qrcode`
+
+```json
+{
+  "type": "qrcode",
+  "width": 128,
+  "height": 128,
+  "text": "https://example.com",
+  "quietZoneModules": 4
+}
+```
+
+`text`, `errorCorrection` (`L`, `M`, `Q`, `H`), `darkColor`, `lightColor` and
+`quietZoneModules`. Text that does not fit leaves just the light box.
+
 ## Styling
 
 `style` is a `StyleSet` (`src/style/Style.ts`) — a plain, JSON-safe
