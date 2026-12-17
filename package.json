@@ -1,9 +1,9 @@
 {
   "name": "@richardmcquiston01/lvgl-simulator",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "TypeScript LVGL simulator that renders LVGL-style UIs to an HTML5 canvas.",
   "license": "Apache-2.0",
-  "author": "Richard McQuiston",
+  "author": "Richard McQuiston <richard.mcquiston01@gmail.com>",
   "homepage": "https://github.com/RichardMcQuiston01/lvgl-simulator#readme",
   "repository": {
     "type": "git",
@@ -48,7 +48,8 @@
     "format:write": "prettier --write .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:e2e:update": "playwright test --update-snapshots"
+    "test:e2e:update": "playwright test --update-snapshots",
+    "smoke": "node scripts/smokeTest.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

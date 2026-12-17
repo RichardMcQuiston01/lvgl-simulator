@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>lvgl-simulator widget gallery</title>
+    <link rel="stylesheet" href="/donate-widget.css" />
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font-family: system-ui, sans-serif;
+        color: #212121;
+        background: #f5f5f5;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 1.25rem;
+      }
+      p {
+        margin: 0 0 12px;
+        color: #616161;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+        max-width: 360px;
+      }
+      nav button {
+        padding: 6px 10px;
+        font: inherit;
+        color: #212121;
+        background: #ffffff;
+        border: 1px solid #bdbdbd;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      nav button[aria-pressed='true'] {
+        color: #ffffff;
+        background: #1976d2;
+        border-color: #1976d2;
+      }
+      #app canvas {
+        display: block;
+        background: #ffffff;
+        border: 1px solid #d6d6d6;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Widget gallery</h1>
+    <p>Every page is built from a JSON scene. <a href="./index.html">Navigation demo</a></p>
+    <nav id="nav" aria-label="Widget pages"></nav>
+    <div id="app"></div>
+    <aside class="donate-card" id="donateCard" aria-labelledby="donateCardTitle">
+      <button
+        class="donate-card__dismiss"
+        type="button"
+        aria-label="Dismiss support message"
+        data-donate-dismiss
+      >
+        &times;
+      </button>
+
+      <h2 class="donate-card__title" id="donateCardTitle">
+        <span class="donate-card__heart" aria-hidden="true">&#9829;</span>
+        Support this project
+      </h2>
+
+      <p class="donate-card__body">
+        If this app, code, or repository has helped you or someone you know, please consider
+        donating. I appreciate any help to offset the costs of development and/or AI Credits.
+      </p>
+
+      <div class="donate-card__qr">
+        <img
+          src="/donate.png"
+          alt="QR code linking to the Ko-fi donation page"
+          width="180"
+          height="180"
+        />
+      </div>
+
+      <a
+        class="donate-card__link"
+        href="https://ko-fi.com/P1V529Z7ZP"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Support on Ko-fi, opens in a new tab"
+      >
+        Support on Ko-fi <span aria-hidden="true">&rarr;</span>
+      </a>
+    </aside>
+    <script type="module" src="./gallery.ts"></script>
+    <script src="/donate-widget.js" defer></script>
+  </body>
+</html>
