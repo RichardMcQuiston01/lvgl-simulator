@@ -210,7 +210,7 @@ version, with a CHANGELOG entry.
 - [ ] Extend the Playwright fixture + baseline PNG; keep `FIDELITY_BASELINE.md` current
 - [ ] Tree-shakeable exports; check bundle-size budget per phase
 - [ ] Playground page showcasing each new widget
-- [ ] npm-install smoke test in CI before each release
+- [x] npm-install smoke test in CI before each release (`npm run smoke`, run by CI and by the Release workflow before publishing)
 
 ## Open items
 
