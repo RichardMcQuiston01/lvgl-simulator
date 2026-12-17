@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.8.0 - 2026-12-17
+
 - Hardening: new `npm run smoke` (`scripts/smokeTest.mjs`) packs the package as npm would, installs the tarball into a clean project, checks the packed file list, imports every runtime export under Node, and compiles a consumer against the shipped type declarations under strict TypeScript. CI runs it after the build, and the Release workflow runs it before publishing, so a broken package fails before it reaches npm.
 - Playground: new widget gallery (`playground/gallery.html`) with seven pages covering every widget family, each built from a JSON scene through `loadScreen()`, including a live-updating chart. The playground build now includes both pages, and both carry the Ko-fi support card.
 - README gains Prerequisites and Support sections, and `package.json` lists the author's email.
