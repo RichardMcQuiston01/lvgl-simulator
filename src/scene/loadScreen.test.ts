@@ -6,6 +6,7 @@ import { Button } from '../widgets/Button.js';
 import { ButtonMatrix } from '../widgets/ButtonMatrix.js';
 import { Calendar } from '../widgets/Calendar.js';
 import { Canvas } from '../widgets/Canvas.js';
+import { Gif } from '../widgets/Gif.js';
 import { AnimImg } from '../widgets/AnimImg.js';
 import { Chart } from '../widgets/Chart.js';
 import { Checkbox } from '../widgets/Checkbox.js';
@@ -960,7 +961,13 @@ describe('loadScreen W5 widgets', () => {
       height: 10,
       children: [{ type: 'nope', width: 1, height: 1 } as unknown as SceneNode],
     };
-    expect(() => loadScreen(scene)).toThrow(/menu, table, calendar, canvas, chart, animimg/);
+    expect(() => loadScreen(scene)).toThrow(/menu, table, calendar, canvas, chart, animimg, gif/);
+  });
+
+  it('builds a gif node without a source as a placeholder', () => {
+    const gif = load([{ type: 'gif', width: 30, height: 30 }]).children[0] as Gif;
+    expect(gif).toBeInstanceOf(Gif);
+    expect(() => gif.render(createFakeCanvasContext())).not.toThrow();
   });
 
   it('builds an animimg node', () => {

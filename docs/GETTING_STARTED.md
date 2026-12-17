@@ -706,6 +706,24 @@ const spinnerFrames = new AnimImg({
 });
 ```
 
+### `Gif`
+
+An animated GIF (`lv_gif`). Give it `src` (a URL, fetched) or `data` (an
+`ArrayBuffer`). It decodes every frame with the browser's WebCodecs `ImageDecoder`
+(Chromium-based browsers and recent Safari; check with `isImageDecoderAvailable()`),
+then shows each frame for its own delay (delays under 20 ms count as 100 ms, as in
+browsers) and follows the file's loop count. `onLoad` fires when the frames are ready
+and `onError` gets a descriptive `Error` if the fetch or decode fails (the placeholder
+box stays, and `loadError` keeps the error). `autoStart: false` waits for `start()`;
+`stop()` rewinds. Like `AnimImg` it reads the clock at paint time. Pass `frames` for
+pre-decoded frames, or `decode` to use another decoder (for example where
+`ImageDecoder` is missing). Frames stay in memory as `ImageBitmap`s, so large GIFs
+cost memory. It is not clickable by default.
+
+```ts
+const spinner = new Gif({ width: 64, height: 64, src: '/loading.gif', onError: console.error });
+```
+
 ### `Canvas`
 
 A surface you draw on from code (`lv_canvas`). The pixels live in an off-screen
