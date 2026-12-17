@@ -94,7 +94,7 @@ to repaint every animation frame. Call `simulator.destroy()` when unmounting.
 
 ```bash
 npm install
-npm run dev        # playground at http://localhost:5173
+npm run dev        # playground at http://localhost:5173 (widget gallery at /gallery.html)
 npm test           # unit tests (Vitest)
 npm run test:e2e   # visual regression tests (Playwright)
 npm run typecheck
