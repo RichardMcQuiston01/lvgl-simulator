@@ -95,6 +95,12 @@ diffs" means in practice.
   rectangles, a circle, a rounded line, an arc, text and a pixel, against its own
   baseline, `e2e/w5-chart.spec.ts-snapshots/`. The earlier baselines are unchanged.
 
+- Widget expansion W6 part one (AnimImg): an eighth fixture,
+  `e2e/fixtures/w6-animimg.ts`, freezes four animations at set times with fake clocks
+  (frames 0, 1 and 2 of a loop, and a held last frame after one pass), plus a stopped
+  one and a frameless placeholder, against its own baseline,
+  `e2e/w6-animimg.spec.ts-snapshots/`. The earlier baselines are unchanged.
+
 ## Updating the baseline
 
 When a change intentionally alters a Stage 2 widget's default appearance,

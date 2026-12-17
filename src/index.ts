@@ -105,6 +105,7 @@ export type {
   SceneCalendarNode,
   SceneCanvasNode,
   SceneCanvasOp,
+  SceneAnimImgNode,
   SceneChartNode,
   SceneChartSeries,
   SceneCheckboxNode,
@@ -356,6 +357,10 @@ export { Switch } from './widgets/Switch.js';
 export type { SwitchOptions } from './widgets/Switch.js';
 export { Slider } from './widgets/Slider.js';
 export type { SliderOptions } from './widgets/Slider.js';
+export { AnimImg } from './widgets/AnimImg.js';
+export type { AnimImgOptions } from './widgets/AnimImg.js';
+export { frameAt } from './widgets/animImgMath.js';
+export type { AnimImgFrame } from './widgets/animImgMath.js';
 export { ImageWidget } from './widgets/ImageWidget.js';
 export type { ImageWidgetOptions } from './widgets/ImageWidget.js';
 
