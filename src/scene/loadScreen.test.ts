@@ -6,6 +6,7 @@ import { Button } from '../widgets/Button.js';
 import { ButtonMatrix } from '../widgets/ButtonMatrix.js';
 import { Calendar } from '../widgets/Calendar.js';
 import { Canvas } from '../widgets/Canvas.js';
+import { AnimImg } from '../widgets/AnimImg.js';
 import { Chart } from '../widgets/Chart.js';
 import { Checkbox } from '../widgets/Checkbox.js';
 import { Dropdown } from '../widgets/Dropdown.js';
@@ -959,7 +960,33 @@ describe('loadScreen W5 widgets', () => {
       height: 10,
       children: [{ type: 'nope', width: 1, height: 1 } as unknown as SceneNode],
     };
-    expect(() => loadScreen(scene)).toThrow(/menu, table, calendar, canvas, chart/);
+    expect(() => loadScreen(scene)).toThrow(/menu, table, calendar, canvas, chart, animimg/);
+  });
+
+  it('builds an animimg node', () => {
+    class FakeImage {
+      src = '';
+      addEventListener(): void {}
+    }
+    vi.stubGlobal('Image', FakeImage);
+    try {
+      const anim = load([
+        {
+          type: 'animimg',
+          width: 30,
+          height: 30,
+          srcs: ['a.png'],
+          durationMs: 500,
+          repeatCount: 2,
+        },
+      ]).children[0] as AnimImg;
+      expect(anim).toBeInstanceOf(AnimImg);
+      expect(anim.durationMs).toBe(500);
+      expect(anim.repeatCount).toBe(2);
+      expect(() => anim.render(createFakeCanvasContext())).not.toThrow();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('renders every W5 widget so far without throwing', () => {

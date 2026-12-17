@@ -153,6 +153,19 @@ export interface SceneImageNode extends SceneNodeBase {
   readonly src?: string;
 }
 
+/**
+ * An `AnimImg` (see `src/widgets/AnimImg.ts`). Frames are URLs (`srcs`);
+ * live bitmaps and callbacks do not serialize. `repeatCount` omitted means
+ * loop forever.
+ */
+export interface SceneAnimImgNode extends SceneNodeBase {
+  readonly type: 'animimg';
+  readonly srcs?: readonly string[];
+  readonly durationMs?: number;
+  readonly repeatCount?: number;
+  readonly autoStart?: boolean;
+}
+
 /** A `Bar` (see `src/widgets/Bar.ts`). */
 export interface SceneBarNode extends SceneNodeBase {
   readonly type: 'bar';
@@ -672,7 +685,8 @@ export type SceneNode =
   | SceneTableNode
   | SceneCalendarNode
   | SceneCanvasNode
-  | SceneChartNode;
+  | SceneChartNode
+  | SceneAnimImgNode;
 
 /**
  * A full screen: the root is always a container (matching `createSimulator`'s

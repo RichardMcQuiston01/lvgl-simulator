@@ -11,6 +11,7 @@ import { CheckboxGroup } from '../widgets/CheckboxGroup.js';
 import { Dropdown } from '../widgets/Dropdown.js';
 import { Container } from '../widgets/Container.js';
 import { ImageButton } from '../widgets/ImageButton.js';
+import { AnimImg } from '../widgets/AnimImg.js';
 import { ImageWidget } from '../widgets/ImageWidget.js';
 import { Keyboard } from '../widgets/Keyboard.js';
 import { Led } from '../widgets/Led.js';
@@ -42,6 +43,7 @@ import {
   type SceneCalendarNode,
   type SceneCanvasNode,
   type SceneCanvasOp,
+  type SceneAnimImgNode,
   type SceneChartNode,
   type SceneCheckboxNode,
   type SceneContainerNode,
@@ -179,6 +181,8 @@ function buildNode(node: SceneNode, context: BuildContext): LvObject {
       return buildCalendar(node);
     case 'canvas':
       return buildCanvas(node);
+    case 'animimg':
+      return buildAnimImg(node);
     case 'chart':
       return buildChart(node);
     default: {
@@ -187,7 +191,7 @@ function buildNode(node: SceneNode, context: BuildContext): LvObject {
       throw new Error(
         `Unknown scene node type ${JSON.stringify(unknownType)}. Supported types: ` +
           `container, label, button, checkbox, switch, slider, image, bar, arc, spinner, led, line, scale, ` +
-          `imagebutton, textarea, keyboard, spinbox, span, arclabel, dropdown, roller, buttonmatrix, list, win, tabview, tileview, msgbox, menu, table, calendar, canvas, chart.`,
+          `imagebutton, textarea, keyboard, spinbox, span, arclabel, dropdown, roller, buttonmatrix, list, win, tabview, tileview, msgbox, menu, table, calendar, canvas, chart, animimg.`,
       );
     }
   }
@@ -874,6 +878,19 @@ function runCanvasOp(canvas: Canvas, step: SceneCanvasOp): void {
       canvas.setPixel(step.x, step.y, step.color, step.opacity);
       break;
   }
+}
+
+/** Builds an `AnimImg` from its frame URLs. */
+function buildAnimImg(node: SceneAnimImgNode): AnimImg {
+  return new AnimImg({
+    ...commonFields(node),
+    width: node.width,
+    height: node.height,
+    srcs: node.srcs,
+    durationMs: node.durationMs,
+    repeatCount: node.repeatCount,
+    autoStart: node.autoStart,
+  });
 }
 
 /** Builds a `Chart` and fills its series. */

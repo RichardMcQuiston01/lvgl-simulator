@@ -513,6 +513,15 @@ o'clock, plus the line options), `text` (`text`, `x`, `y`, `color`, `fontSize`,
 `divisionWidth`, and `series`: each has a `color`, `hidden`, and either `values` (a
 number, or `null` for a gap, per point) or, for scatter, `points` (`{ "x": 1, "y": 2 }`).
 
+### `animimg`
+
+```json
+{ "type": "animimg", "width": 64, "height": 64, "srcs": ["f0.png", "f1.png"], "durationMs": 600 }
+```
+
+`srcs` (frame URLs), `durationMs`, `repeatCount` (omit to loop forever) and
+`autoStart`. Live bitmaps and `onLoad` do not serialize, so they are not in the schema.
+
 ## Styling
 
 `style` is a `StyleSet` (`src/style/Style.ts`) — a plain, JSON-safe

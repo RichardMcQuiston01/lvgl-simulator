@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Widget expansion W6, part one: new `AnimImg` frame-sequence widget with an `animimg` scene node (additive; schema version unchanged), docs, unit tests and a visual regression fixture (`e2e/w6-animimg.spec.ts`).
+
 ## 0.8.0 - 2026-12-17
 
 - Hardening: new `npm run smoke` (`scripts/smokeTest.mjs`) packs the package as npm would, installs the tarball into a clean project, checks the packed file list, imports every runtime export under Node, and compiles a consumer against the shipped type declarations under strict TypeScript. CI runs it after the build, and the Release workflow runs it before publishing, so a broken package fails before it reaches npm.

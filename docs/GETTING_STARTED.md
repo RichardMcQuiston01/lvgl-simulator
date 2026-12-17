@@ -685,6 +685,27 @@ const temperature = chart.addSeries({ color: '#f44336' });
 setInterval(() => chart.setNextValue(temperature, Math.random() * 100), 1000);
 ```
 
+### `AnimImg`
+
+A frame-sequence animation (`lv_animimg`). Pass `frames` (drawables such as
+`ImageBitmap`s or canvases) and/or `srcs` (URLs, loaded in order; a frame that
+fails to load is skipped). `durationMs` is the time for one pass over all frames
+(1000 by default) and `repeatCount` is the number of passes (`Infinity` by default);
+after the last pass the final frame stays. It plays from construction unless
+`autoStart` is `false`; `start()` restarts from the first frame and `stop()` rewinds.
+The frame comes from the clock at paint time, so it moves under `simulator.start()`
+and shows one frame under `renderOnce()`. Until a frame is available it draws the
+same placeholder box as `ImageWidget`. It is not clickable by default.
+
+```ts
+const spinnerFrames = new AnimImg({
+  width: 64,
+  height: 64,
+  srcs: ['f0.png', 'f1.png', 'f2.png'],
+  durationMs: 600,
+});
+```
+
 ### `Canvas`
 
 A surface you draw on from code (`lv_canvas`). The pixels live in an off-screen
