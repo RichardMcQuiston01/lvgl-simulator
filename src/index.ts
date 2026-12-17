@@ -107,6 +107,7 @@ export type {
   SceneCanvasOp,
   SceneAnimImgNode,
   SceneChartNode,
+  SceneGifNode,
   SceneChartSeries,
   SceneCheckboxNode,
   SceneContainerNode,
@@ -361,6 +362,12 @@ export { AnimImg } from './widgets/AnimImg.js';
 export type { AnimImgOptions } from './widgets/AnimImg.js';
 export { frameAt } from './widgets/animImgMath.js';
 export type { AnimImgFrame } from './widgets/animImgMath.js';
+export { Gif } from './widgets/Gif.js';
+export type { GifOptions } from './widgets/Gif.js';
+export { decodeGifWithImageDecoder, isImageDecoderAvailable } from './widgets/gifDecoder.js';
+export type { GifDecode, GifDecoded, GifFrame } from './widgets/gifDecoder.js';
+export { gifFrameAt, normaliseFrameDelay } from './widgets/gifMath.js';
+export type { GifFramePick } from './widgets/gifMath.js';
 export { ImageWidget } from './widgets/ImageWidget.js';
 export type { ImageWidgetOptions } from './widgets/ImageWidget.js';
 

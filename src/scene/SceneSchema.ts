@@ -166,6 +166,16 @@ export interface SceneAnimImgNode extends SceneNodeBase {
   readonly autoStart?: boolean;
 }
 
+/**
+ * A `Gif` (see `src/widgets/Gif.ts`). Only `src` (a URL) is representable;
+ * decoded frames, a custom decoder and callbacks do not serialize.
+ */
+export interface SceneGifNode extends SceneNodeBase {
+  readonly type: 'gif';
+  readonly src?: string;
+  readonly autoStart?: boolean;
+}
+
 /** A `Bar` (see `src/widgets/Bar.ts`). */
 export interface SceneBarNode extends SceneNodeBase {
   readonly type: 'bar';
@@ -686,7 +696,8 @@ export type SceneNode =
   | SceneCalendarNode
   | SceneCanvasNode
   | SceneChartNode
-  | SceneAnimImgNode;
+  | SceneAnimImgNode
+  | SceneGifNode;
 
 /**
  * A full screen: the root is always a container (matching `createSimulator`'s

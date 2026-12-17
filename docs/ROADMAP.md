@@ -199,7 +199,7 @@ version, with a CHANGELOG entry.
 ### Phase W6: Media and extras (optional, size-gated)
 
 - [x] `AnimImg` — frame sequence (frame URLs or drawables, duration, repeat count, start/stop)
-- [ ] `GIF` — decode via `ImageDecoder`/`createImageBitmap`
+- [x] `GIF` — decode via `ImageDecoder`/`createImageBitmap` (per-frame delays, loop count; needs a browser with `ImageDecoder`, with an injectable decoder)
 - [ ] `QRCode` / `Barcode` — pure-TS encoders, lazy-loaded
 - [ ] `Lottie` — evaluate whether to wrap `lottie-web` as an optional peer dep
 

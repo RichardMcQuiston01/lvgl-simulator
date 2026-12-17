@@ -101,6 +101,12 @@ diffs" means in practice.
   one and a frameless placeholder, against its own baseline,
   `e2e/w6-animimg.spec.ts-snapshots/`. The earlier baselines are unchanged.
 
+- Widget expansion W6 part two (Gif): a ninth fixture, `e2e/fixtures/w6-gif.ts`,
+  fetches and really decodes a three-frame GIF (`e2e/fixtures/w6-anim.gif`, delays 100,
+  300 and 200 ms) in Chromium and freezes three players at 50, 200 and 450 ms so each
+  frame shows once, plus a placeholder, against its own baseline,
+  `e2e/w6-gif.spec.ts-snapshots/`. The earlier baselines are unchanged.
+
 ## Updating the baseline
 
 When a change intentionally alters a Stage 2 widget's default appearance,

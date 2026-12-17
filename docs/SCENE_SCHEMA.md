@@ -522,6 +522,15 @@ number, or `null` for a gap, per point) or, for scatter, `points` (`{ "x": 1, "y
 `srcs` (frame URLs), `durationMs`, `repeatCount` (omit to loop forever) and
 `autoStart`. Live bitmaps and `onLoad` do not serialize, so they are not in the schema.
 
+### `gif`
+
+```json
+{ "type": "gif", "width": 64, "height": 64, "src": "/loading.gif" }
+```
+
+`src` (the GIF's URL) and `autoStart`. Decoding needs `ImageDecoder`; where it is
+missing the placeholder box stays.
+
 ## Styling
 
 `style` is a `StyleSet` (`src/style/Style.ts`) — a plain, JSON-safe
