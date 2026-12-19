@@ -176,6 +176,16 @@ export interface SceneGifNode extends SceneNodeBase {
   readonly autoStart?: boolean;
 }
 
+/** A `QrCode` (see `src/widgets/QrCode.ts`). */
+export interface SceneQrCodeNode extends SceneNodeBase {
+  readonly type: 'qrcode';
+  readonly text?: string;
+  readonly errorCorrection?: 'L' | 'M' | 'Q' | 'H';
+  readonly darkColor?: string;
+  readonly lightColor?: string;
+  readonly quietZoneModules?: number;
+}
+
 /** A `Bar` (see `src/widgets/Bar.ts`). */
 export interface SceneBarNode extends SceneNodeBase {
   readonly type: 'bar';
@@ -697,7 +707,8 @@ export type SceneNode =
   | SceneCanvasNode
   | SceneChartNode
   | SceneAnimImgNode
-  | SceneGifNode;
+  | SceneGifNode
+  | SceneQrCodeNode;
 
 /**
  * A full screen: the root is always a container (matching `createSimulator`'s

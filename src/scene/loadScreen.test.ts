@@ -6,6 +6,7 @@ import { Button } from '../widgets/Button.js';
 import { ButtonMatrix } from '../widgets/ButtonMatrix.js';
 import { Calendar } from '../widgets/Calendar.js';
 import { Canvas } from '../widgets/Canvas.js';
+import { QrCode } from '../widgets/QrCode.js';
 import { Gif } from '../widgets/Gif.js';
 import { AnimImg } from '../widgets/AnimImg.js';
 import { Chart } from '../widgets/Chart.js';
@@ -961,7 +962,26 @@ describe('loadScreen W5 widgets', () => {
       height: 10,
       children: [{ type: 'nope', width: 1, height: 1 } as unknown as SceneNode],
     };
-    expect(() => loadScreen(scene)).toThrow(/menu, table, calendar, canvas, chart, animimg, gif/);
+    expect(() => loadScreen(scene)).toThrow(
+      /menu, table, calendar, canvas, chart, animimg, gif, qrcode/,
+    );
+  });
+
+  it('builds a qrcode node', () => {
+    const qr = load([
+      {
+        type: 'qrcode',
+        width: 90,
+        height: 90,
+        text: 'https://example.com',
+        errorCorrection: 'Q',
+        quietZoneModules: 2,
+      },
+    ]).children[0] as QrCode;
+    expect(qr).toBeInstanceOf(QrCode);
+    expect(qr.symbol?.errorCorrection).toBe('Q');
+    expect(qr.quietZoneModules).toBe(2);
+    expect(() => qr.render(createFakeCanvasContext())).not.toThrow();
   });
 
   it('builds a gif node without a source as a placeholder', () => {

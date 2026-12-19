@@ -13,6 +13,7 @@ import { Container } from '../widgets/Container.js';
 import { ImageButton } from '../widgets/ImageButton.js';
 import { AnimImg } from '../widgets/AnimImg.js';
 import { Gif } from '../widgets/Gif.js';
+import { QrCode } from '../widgets/QrCode.js';
 import { ImageWidget } from '../widgets/ImageWidget.js';
 import { Keyboard } from '../widgets/Keyboard.js';
 import { Led } from '../widgets/Led.js';
@@ -47,6 +48,7 @@ import {
   type SceneAnimImgNode,
   type SceneChartNode,
   type SceneGifNode,
+  type SceneQrCodeNode,
   type SceneCheckboxNode,
   type SceneContainerNode,
   type SceneDropdownNode,
@@ -185,6 +187,8 @@ function buildNode(node: SceneNode, context: BuildContext): LvObject {
       return buildCanvas(node);
     case 'animimg':
       return buildAnimImg(node);
+    case 'qrcode':
+      return buildQrCode(node);
     case 'gif':
       return buildGif(node);
     case 'chart':
@@ -195,7 +199,7 @@ function buildNode(node: SceneNode, context: BuildContext): LvObject {
       throw new Error(
         `Unknown scene node type ${JSON.stringify(unknownType)}. Supported types: ` +
           `container, label, button, checkbox, switch, slider, image, bar, arc, spinner, led, line, scale, ` +
-          `imagebutton, textarea, keyboard, spinbox, span, arclabel, dropdown, roller, buttonmatrix, list, win, tabview, tileview, msgbox, menu, table, calendar, canvas, chart, animimg, gif.`,
+          `imagebutton, textarea, keyboard, spinbox, span, arclabel, dropdown, roller, buttonmatrix, list, win, tabview, tileview, msgbox, menu, table, calendar, canvas, chart, animimg, gif, qrcode.`,
       );
     }
   }
@@ -882,6 +886,20 @@ function runCanvasOp(canvas: Canvas, step: SceneCanvasOp): void {
       canvas.setPixel(step.x, step.y, step.color, step.opacity);
       break;
   }
+}
+
+/** Builds a `QrCode` and encodes its text. */
+function buildQrCode(node: SceneQrCodeNode): QrCode {
+  return new QrCode({
+    ...commonFields(node),
+    width: node.width,
+    height: node.height,
+    text: node.text,
+    errorCorrection: node.errorCorrection,
+    darkColor: node.darkColor,
+    lightColor: node.lightColor,
+    quietZoneModules: node.quietZoneModules,
+  });
 }
 
 /** Builds a `Gif` that fetches and decodes `src`. */

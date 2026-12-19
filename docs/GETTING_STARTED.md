@@ -724,6 +724,30 @@ cost memory. It is not clickable by default.
 const spinner = new Gif({ width: 64, height: 64, src: '/loading.gif', onError: console.error });
 ```
 
+### `QrCode`
+
+A QR Code (`lv_qrcode`). Give it `text` and, if you like, `errorCorrection`
+(`'L'`, `'M'` by default, `'Q'` or `'H'`). A pure TypeScript encoder picks the smallest
+version (1 to 40) that fits, in numeric, alphanumeric or byte (UTF-8) mode. Modules are
+drawn as whole pixels at the largest size that fits, centred, in `darkColor` on
+`lightColor`. Like LVGL there is no quiet zone by default; scanners want four modules
+of light around the symbol, so set `quietZoneModules: 4` (or leave room around it).
+`update(text, level?)` re-encodes and returns `false` if the text does not fit (`error`
+then says why and only the light box is drawn). `encodeQr()` is exported if you want
+the module matrix itself. It is not clickable by default.
+
+```ts
+const code = new QrCode({
+  width: 128,
+  height: 128,
+  text: 'https://example.com',
+  quietZoneModules: 4,
+});
+if (!code.update('https://example.com/other')) {
+  console.error(code.error);
+}
+```
+
 ### `Canvas`
 
 A surface you draw on from code (`lv_canvas`). The pixels live in an off-screen

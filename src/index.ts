@@ -108,6 +108,7 @@ export type {
   SceneAnimImgNode,
   SceneChartNode,
   SceneGifNode,
+  SceneQrCodeNode,
   SceneChartSeries,
   SceneCheckboxNode,
   SceneContainerNode,
@@ -368,6 +369,10 @@ export { decodeGifWithImageDecoder, isImageDecoderAvailable } from './widgets/gi
 export type { GifDecode, GifDecoded, GifFrame } from './widgets/gifDecoder.js';
 export { gifFrameAt, normaliseFrameDelay } from './widgets/gifMath.js';
 export type { GifFramePick } from './widgets/gifMath.js';
+export { QrCode } from './widgets/QrCode.js';
+export type { QrCodeOptions } from './widgets/QrCode.js';
+export { encodeQr } from './widgets/qrEncoder.js';
+export type { QrEncodeOptions, QrErrorCorrection, QrSymbol } from './widgets/qrEncoder.js';
 export { ImageWidget } from './widgets/ImageWidget.js';
 export type { ImageWidgetOptions } from './widgets/ImageWidget.js';
 

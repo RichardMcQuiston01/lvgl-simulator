@@ -107,6 +107,13 @@ diffs" means in practice.
   frame shows once, plus a placeholder, against its own baseline,
   `e2e/w6-gif.spec.ts-snapshots/`. The earlier baselines are unchanged.
 
+- Widget expansion W6 part three (QrCode): a tenth fixture, `e2e/fixtures/w6-qrcode.ts`,
+  draws alphanumeric, byte, custom-colour and numeric symbols (plus one with text too
+  long to encode) against its own baseline, `e2e/w6-qrcode.spec.ts-snapshots/`. The
+  encoder itself is checked against the reference `qrcode` Python library: matrices
+  for all 40 versions at every level and mode matched module for module, and the
+  rendered fixture decodes back to its text with OpenCV.
+
 ## Updating the baseline
 
 When a change intentionally alters a Stage 2 widget's default appearance,
