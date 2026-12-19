@@ -546,6 +546,15 @@ missing the placeholder box stays.
 `text`, `errorCorrection` (`L`, `M`, `Q`, `H`), `darkColor`, `lightColor` and
 `quietZoneModules`. Text that does not fit leaves just the light box.
 
+### `barcode`
+
+```json
+{ "type": "barcode", "width": 300, "height": 50, "text": "LVGL-2026", "format": "code128" }
+```
+
+`text`, `format` (`code128`, `code39`, `ean13`), `darkColor`, `lightColor` and
+`quietZoneModules`. Text the format cannot hold leaves just the light box.
+
 ## Styling
 
 `style` is a `StyleSet` (`src/style/Style.ts`) — a plain, JSON-safe

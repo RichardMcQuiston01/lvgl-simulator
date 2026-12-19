@@ -748,6 +748,24 @@ if (!code.update('https://example.com/other')) {
 }
 ```
 
+### `Barcode`
+
+A 1-D barcode (`lv_barcode`). Give it `text` and a `format`: `'code128'` (default;
+printable ASCII, switching between subsets B and C for the shortest symbol),
+`'code39'` (`0-9 A-Z - . space $ / + %`, lowercase is upper-cased) or `'ean13'` (12
+digits, the check digit is added, or 13 digits, which are checked). Bars span the full
+height; each module is a whole number of pixels wide, at the widest that fits, and the
+symbol is centred. Set `darkColor`/`lightColor`, and `quietZoneModules` for the blank
+margin scanners need (about 10 for Code 128 and Code 39, 9 for EAN-13; the default is 0
+as in LVGL). `update(text, format?)` re-encodes and returns `false` if the text is
+unsupported (`error` says why and only the light box is drawn). `encodeBarcode()` is
+exported for the raw modules. The human-readable text under the bars is not drawn:
+add a `Label`. It is not clickable by default.
+
+```ts
+const code = new Barcode({ width: 300, height: 50, text: 'LVGL-2026', quietZoneModules: 10 });
+```
+
 ### `Canvas`
 
 A surface you draw on from code (`lv_canvas`). The pixels live in an off-screen

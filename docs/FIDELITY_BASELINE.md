@@ -114,6 +114,14 @@ diffs" means in practice.
   for all 40 versions at every level and mode matched module for module, and the
   rendered fixture decodes back to its text with OpenCV.
 
+- Widget expansion W6 part four (Barcode): an eleventh fixture,
+  `e2e/fixtures/w6-barcode.ts`, draws Code 128 (mixed and digits-only), Code 39 in custom
+  colours and EAN-13, plus one with unsupported text, against its own baseline,
+  `e2e/w6-barcode.spec.ts-snapshots/`. The encoder was cross-checked with an independent
+  decoder (zxing-cpp): 600 Code 128 strings, 100 Code 39 and 100 EAN-13 all decoded back
+  to their text, Code 39 and EAN-13 matched the reference `python-barcode` bit for bit,
+  and the rendered fixture decodes back to its texts.
+
 ## Updating the baseline
 
 When a change intentionally alters a Stage 2 widget's default appearance,
