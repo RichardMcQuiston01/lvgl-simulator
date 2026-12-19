@@ -6,6 +6,7 @@ import { Button } from '../widgets/Button.js';
 import { ButtonMatrix } from '../widgets/ButtonMatrix.js';
 import { Calendar } from '../widgets/Calendar.js';
 import { Canvas } from '../widgets/Canvas.js';
+import { Barcode } from '../widgets/Barcode.js';
 import { QrCode } from '../widgets/QrCode.js';
 import { Gif } from '../widgets/Gif.js';
 import { AnimImg } from '../widgets/AnimImg.js';
@@ -963,8 +964,25 @@ describe('loadScreen W5 widgets', () => {
       children: [{ type: 'nope', width: 1, height: 1 } as unknown as SceneNode],
     };
     expect(() => loadScreen(scene)).toThrow(
-      /menu, table, calendar, canvas, chart, animimg, gif, qrcode/,
+      /menu, table, calendar, canvas, chart, animimg, gif, qrcode, barcode/,
     );
+  });
+
+  it('builds a barcode node', () => {
+    const barcode = load([
+      {
+        type: 'barcode',
+        width: 200,
+        height: 50,
+        text: '590123412345',
+        format: 'ean13',
+        quietZoneModules: 9,
+      },
+    ]).children[0] as Barcode;
+    expect(barcode).toBeInstanceOf(Barcode);
+    expect(barcode.symbol?.text).toBe('5901234123457');
+    expect(barcode.quietZoneModules).toBe(9);
+    expect(() => barcode.render(createFakeCanvasContext())).not.toThrow();
   });
 
   it('builds a qrcode node', () => {
