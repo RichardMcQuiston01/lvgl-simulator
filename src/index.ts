@@ -109,6 +109,7 @@ export type {
   SceneChartNode,
   SceneGifNode,
   SceneQrCodeNode,
+  SceneBarcodeNode,
   SceneChartSeries,
   SceneCheckboxNode,
   SceneContainerNode,
@@ -373,6 +374,10 @@ export { QrCode } from './widgets/QrCode.js';
 export type { QrCodeOptions } from './widgets/QrCode.js';
 export { encodeQr } from './widgets/qrEncoder.js';
 export type { QrEncodeOptions, QrErrorCorrection, QrSymbol } from './widgets/qrEncoder.js';
+export { Barcode } from './widgets/Barcode.js';
+export type { BarcodeOptions } from './widgets/Barcode.js';
+export { ean13CheckDigit, encodeBarcode } from './widgets/barcodeEncoder.js';
+export type { BarcodeFormat, BarcodeSymbol } from './widgets/barcodeEncoder.js';
 export { ImageWidget } from './widgets/ImageWidget.js';
 export type { ImageWidgetOptions } from './widgets/ImageWidget.js';
 

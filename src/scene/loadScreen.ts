@@ -13,6 +13,7 @@ import { Container } from '../widgets/Container.js';
 import { ImageButton } from '../widgets/ImageButton.js';
 import { AnimImg } from '../widgets/AnimImg.js';
 import { Gif } from '../widgets/Gif.js';
+import { Barcode } from '../widgets/Barcode.js';
 import { QrCode } from '../widgets/QrCode.js';
 import { ImageWidget } from '../widgets/ImageWidget.js';
 import { Keyboard } from '../widgets/Keyboard.js';
@@ -49,6 +50,7 @@ import {
   type SceneChartNode,
   type SceneGifNode,
   type SceneQrCodeNode,
+  type SceneBarcodeNode,
   type SceneCheckboxNode,
   type SceneContainerNode,
   type SceneDropdownNode,
@@ -187,6 +189,8 @@ function buildNode(node: SceneNode, context: BuildContext): LvObject {
       return buildCanvas(node);
     case 'animimg':
       return buildAnimImg(node);
+    case 'barcode':
+      return buildBarcode(node);
     case 'qrcode':
       return buildQrCode(node);
     case 'gif':
@@ -199,7 +203,7 @@ function buildNode(node: SceneNode, context: BuildContext): LvObject {
       throw new Error(
         `Unknown scene node type ${JSON.stringify(unknownType)}. Supported types: ` +
           `container, label, button, checkbox, switch, slider, image, bar, arc, spinner, led, line, scale, ` +
-          `imagebutton, textarea, keyboard, spinbox, span, arclabel, dropdown, roller, buttonmatrix, list, win, tabview, tileview, msgbox, menu, table, calendar, canvas, chart, animimg, gif, qrcode.`,
+          `imagebutton, textarea, keyboard, spinbox, span, arclabel, dropdown, roller, buttonmatrix, list, win, tabview, tileview, msgbox, menu, table, calendar, canvas, chart, animimg, gif, qrcode, barcode.`,
       );
     }
   }
@@ -886,6 +890,20 @@ function runCanvasOp(canvas: Canvas, step: SceneCanvasOp): void {
       canvas.setPixel(step.x, step.y, step.color, step.opacity);
       break;
   }
+}
+
+/** Builds a `Barcode` and encodes its text. */
+function buildBarcode(node: SceneBarcodeNode): Barcode {
+  return new Barcode({
+    ...commonFields(node),
+    width: node.width,
+    height: node.height,
+    text: node.text,
+    format: node.format,
+    darkColor: node.darkColor,
+    lightColor: node.lightColor,
+    quietZoneModules: node.quietZoneModules,
+  });
 }
 
 /** Builds a `QrCode` and encodes its text. */
