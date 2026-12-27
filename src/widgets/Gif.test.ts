@@ -91,6 +91,41 @@ describe('Gif', () => {
     expect(gif.playing).toBe(true);
   });
 
+  it('stays stopped when stop() is called while decoding is still pending', async () => {
+    let finishDecoding: (decoded: GifDecoded) => void = () => {};
+    const decode = vi.fn(
+      (): Promise<GifDecoded> =>
+        new Promise((resolve) => {
+          finishDecoding = resolve;
+        }),
+    );
+    const onLoad = vi.fn();
+    const gif = new Gif({ width: 1, height: 1, data: new ArrayBuffer(4), decode, onLoad });
+    gif.stop();
+    await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(1));
+    finishDecoding({ frames: [frame('x', 100)], passes: 1 });
+    await vi.waitFor(() => expect(onLoad).toHaveBeenCalledTimes(1));
+    expect(gif.frameCount).toBe(1);
+    expect(gif.playing).toBe(false);
+    expect(gif.currentFrame.index).toBe(0);
+  });
+
+  it('plays once decoded when start() is called while autoStart is false', async () => {
+    const decode = async (): Promise<GifDecoded> => ({ frames: [frame('x', 100)], passes: 1 });
+    const onLoad = vi.fn();
+    const gif = new Gif({
+      width: 1,
+      height: 1,
+      data: new ArrayBuffer(4),
+      decode,
+      onLoad,
+      autoStart: false,
+    });
+    gif.start();
+    await vi.waitFor(() => expect(onLoad).toHaveBeenCalledTimes(1));
+    expect(gif.playing).toBe(true);
+  });
+
   it('fetches src, then decodes it', async () => {
     const bytes = new ArrayBuffer(8);
     vi.stubGlobal(

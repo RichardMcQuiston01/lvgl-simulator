@@ -22,8 +22,8 @@ export function frameAt(
     return { index: 0, done: true };
   }
   const lastIndex = frameCount - 1;
-  if (durationMs <= 0 || frameCount === 1) {
-    return { index: lastIndex, done: durationMs <= 0 || repeatCount <= 1 };
+  if (durationMs <= 0) {
+    return { index: lastIndex, done: true };
   }
   const passes = Math.max(1, repeatCount);
   const elapsed = Math.max(0, elapsedMs);

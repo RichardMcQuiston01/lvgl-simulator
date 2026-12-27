@@ -62,7 +62,11 @@ export type SceneWidgetType =
   | 'table'
   | 'calendar'
   | 'canvas'
-  | 'chart';
+  | 'chart'
+  | 'animimg'
+  | 'gif'
+  | 'qrcode'
+  | 'barcode';
 
 /**
  * Fields every scene node shares, mirroring {@link LvObjectOptions}

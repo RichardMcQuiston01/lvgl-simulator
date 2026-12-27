@@ -39,7 +39,8 @@ export class Gif extends LvObject {
   private durations: readonly number[] = [];
   private passes: number;
   private readonly now: () => number;
-  private readonly autoStart: boolean;
+  /** Whether playback should run once frames are ready: the `autoStart` default until the caller calls `start()` or `stop()`. */
+  private playRequested: boolean;
   private readonly onLoadCallback: (() => void) | undefined;
   private readonly onErrorCallback: ((error: Error) => void) | undefined;
   private startedAt: number | undefined;
@@ -58,7 +59,7 @@ export class Gif extends LvObject {
     });
     this.passes = options.passes ?? Infinity;
     this.now = options.now ?? ((): number => performance.now());
-    this.autoStart = options.autoStart ?? true;
+    this.playRequested = options.autoStart ?? true;
     this.onLoadCallback = options.onLoad;
     this.onErrorCallback = options.onError;
 
@@ -91,11 +92,13 @@ export class Gif extends LvObject {
 
   /** Restarts playback from the first frame. */
   start(): void {
+    this.playRequested = true;
     this.startedAt = this.now();
   }
 
   /** Stops playback and rewinds to the first frame. */
   stop(): void {
+    this.playRequested = false;
     this.startedAt = undefined;
   }
 
@@ -103,7 +106,7 @@ export class Gif extends LvObject {
     this.frameList = frames;
     this.durations = frames.map((frame) => normaliseFrameDelay(frame.durationMs));
     this.passes = passes;
-    if (this.autoStart) {
+    if (this.playRequested) {
       this.start();
     }
   }
