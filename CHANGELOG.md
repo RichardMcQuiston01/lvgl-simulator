@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.9.0 - 2026-12-27
+
 - Widget expansion W6, part four: new `Barcode` widget backed by a pure TypeScript encoder (`encodeBarcode`: Code 128 with automatic subset B/C switching, Code 39, and EAN-13 with check digit), with a `barcode` scene node (additive; schema version unchanged), docs, unit tests (golden bit strings from a reference implementation) and a visual regression fixture (`e2e/w6-barcode.spec.ts`).
 
 - Widget expansion W6, part three: new `QrCode` widget backed by a pure TypeScript QR encoder (`encodeQr`: versions 1-40, numeric, alphanumeric and byte modes, error-correction levels L/M/Q/H, automatic mask choice, descriptive errors), with a `qrcode` scene node (additive; schema version unchanged), docs, unit tests (including golden matrices from a reference implementation) and a visual regression fixture (`e2e/w6-qrcode.spec.ts`).
