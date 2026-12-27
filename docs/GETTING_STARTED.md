@@ -685,6 +685,87 @@ const temperature = chart.addSeries({ color: '#f44336' });
 setInterval(() => chart.setNextValue(temperature, Math.random() * 100), 1000);
 ```
 
+### `AnimImg`
+
+A frame-sequence animation (`lv_animimg`). Pass `frames` (drawables such as
+`ImageBitmap`s or canvases) and/or `srcs` (URLs, loaded in order; a frame that
+fails to load is skipped). `durationMs` is the time for one pass over all frames
+(1000 by default) and `repeatCount` is the number of passes (`Infinity` by default);
+after the last pass the final frame stays. It plays from construction unless
+`autoStart` is `false`; `start()` restarts from the first frame and `stop()` rewinds.
+The frame comes from the clock at paint time, so it moves under `simulator.start()`
+and shows one frame under `renderOnce()`. Until a frame is available it draws the
+same placeholder box as `ImageWidget`. It is not clickable by default.
+
+```ts
+const spinnerFrames = new AnimImg({
+  width: 64,
+  height: 64,
+  srcs: ['f0.png', 'f1.png', 'f2.png'],
+  durationMs: 600,
+});
+```
+
+### `Gif`
+
+An animated GIF (`lv_gif`). Give it `src` (a URL, fetched) or `data` (an
+`ArrayBuffer`). It decodes every frame with the browser's WebCodecs `ImageDecoder`
+(Chromium-based browsers and recent Safari; check with `isImageDecoderAvailable()`),
+then shows each frame for its own delay (delays under 20 ms count as 100 ms, as in
+browsers) and follows the file's loop count. `onLoad` fires when the frames are ready
+and `onError` gets a descriptive `Error` if the fetch or decode fails (the placeholder
+box stays, and `loadError` keeps the error). `autoStart: false` waits for `start()`;
+`stop()` rewinds. Like `AnimImg` it reads the clock at paint time. Pass `frames` for
+pre-decoded frames, or `decode` to use another decoder (for example where
+`ImageDecoder` is missing). Frames stay in memory as `ImageBitmap`s, so large GIFs
+cost memory. It is not clickable by default.
+
+```ts
+const spinner = new Gif({ width: 64, height: 64, src: '/loading.gif', onError: console.error });
+```
+
+### `QrCode`
+
+A QR Code (`lv_qrcode`). Give it `text` and, if you like, `errorCorrection`
+(`'L'`, `'M'` by default, `'Q'` or `'H'`). A pure TypeScript encoder picks the smallest
+version (1 to 40) that fits, in numeric, alphanumeric or byte (UTF-8) mode. Modules are
+drawn as whole pixels at the largest size that fits, centred, in `darkColor` on
+`lightColor`. Like LVGL there is no quiet zone by default; scanners want four modules
+of light around the symbol, so set `quietZoneModules: 4` (or leave room around it).
+`update(text, level?)` re-encodes and returns `false` if the text does not fit (`error`
+then says why and only the light box is drawn). `encodeQr()` is exported if you want
+the module matrix itself. It is not clickable by default.
+
+```ts
+const code = new QrCode({
+  width: 128,
+  height: 128,
+  text: 'https://example.com',
+  quietZoneModules: 4,
+});
+if (!code.update('https://example.com/other')) {
+  console.error(code.error);
+}
+```
+
+### `Barcode`
+
+A 1-D barcode (`lv_barcode`). Give it `text` and a `format`: `'code128'` (default;
+printable ASCII, switching between subsets B and C for the shortest symbol),
+`'code39'` (`0-9 A-Z - . space $ / + %`, lowercase is upper-cased) or `'ean13'` (12
+digits, the check digit is added, or 13 digits, which are checked). Bars span the full
+height; each module is a whole number of pixels wide, at the widest that fits, and the
+symbol is centred. Set `darkColor`/`lightColor`, and `quietZoneModules` for the blank
+margin scanners need (about 10 for Code 128 and Code 39, 9 for EAN-13; the default is 0
+as in LVGL). `update(text, format?)` re-encodes and returns `false` if the text is
+unsupported (`error` says why and only the light box is drawn). `encodeBarcode()` is
+exported for the raw modules. The human-readable text under the bars is not drawn:
+add a `Label`. It is not clickable by default.
+
+```ts
+const code = new Barcode({ width: 300, height: 50, text: 'LVGL-2026', quietZoneModules: 10 });
+```
+
 ### `Canvas`
 
 A surface you draw on from code (`lv_canvas`). The pixels live in an off-screen

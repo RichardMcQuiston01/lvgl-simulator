@@ -95,6 +95,33 @@ diffs" means in practice.
   rectangles, a circle, a rounded line, an arc, text and a pixel, against its own
   baseline, `e2e/w5-chart.spec.ts-snapshots/`. The earlier baselines are unchanged.
 
+- Widget expansion W6 part one (AnimImg): an eighth fixture,
+  `e2e/fixtures/w6-animimg.ts`, freezes four animations at set times with fake clocks
+  (frames 0, 1 and 2 of a loop, and a held last frame after one pass), plus a stopped
+  one and a frameless placeholder, against its own baseline,
+  `e2e/w6-animimg.spec.ts-snapshots/`. The earlier baselines are unchanged.
+
+- Widget expansion W6 part two (Gif): a ninth fixture, `e2e/fixtures/w6-gif.ts`,
+  fetches and really decodes a three-frame GIF (`e2e/fixtures/w6-anim.gif`, delays 100,
+  300 and 200 ms) in Chromium and freezes three players at 50, 200 and 450 ms so each
+  frame shows once, plus a placeholder, against its own baseline,
+  `e2e/w6-gif.spec.ts-snapshots/`. The earlier baselines are unchanged.
+
+- Widget expansion W6 part three (QrCode): a tenth fixture, `e2e/fixtures/w6-qrcode.ts`,
+  draws alphanumeric, byte, custom-colour and numeric symbols (plus one with text too
+  long to encode) against its own baseline, `e2e/w6-qrcode.spec.ts-snapshots/`. The
+  encoder itself is checked against the reference `qrcode` Python library: matrices
+  for all 40 versions at every level and mode matched module for module, and the
+  rendered fixture decodes back to its text with OpenCV.
+
+- Widget expansion W6 part four (Barcode): an eleventh fixture,
+  `e2e/fixtures/w6-barcode.ts`, draws Code 128 (mixed and digits-only), Code 39 in custom
+  colours and EAN-13, plus one with unsupported text, against its own baseline,
+  `e2e/w6-barcode.spec.ts-snapshots/`. The encoder was cross-checked with an independent
+  decoder (zxing-cpp): 600 Code 128 strings, 100 Code 39 and 100 EAN-13 all decoded back
+  to their text, Code 39 and EAN-13 matched the reference `python-barcode` bit for bit,
+  and the rendered fixture decodes back to its texts.
+
 ## Updating the baseline
 
 When a change intentionally alters a Stage 2 widget's default appearance,

@@ -105,7 +105,11 @@ export type {
   SceneCalendarNode,
   SceneCanvasNode,
   SceneCanvasOp,
+  SceneAnimImgNode,
   SceneChartNode,
+  SceneGifNode,
+  SceneQrCodeNode,
+  SceneBarcodeNode,
   SceneChartSeries,
   SceneCheckboxNode,
   SceneContainerNode,
@@ -356,6 +360,24 @@ export { Switch } from './widgets/Switch.js';
 export type { SwitchOptions } from './widgets/Switch.js';
 export { Slider } from './widgets/Slider.js';
 export type { SliderOptions } from './widgets/Slider.js';
+export { AnimImg } from './widgets/AnimImg.js';
+export type { AnimImgOptions } from './widgets/AnimImg.js';
+export { frameAt } from './widgets/animImgMath.js';
+export type { AnimImgFrame } from './widgets/animImgMath.js';
+export { Gif } from './widgets/Gif.js';
+export type { GifOptions } from './widgets/Gif.js';
+export { decodeGifWithImageDecoder, isImageDecoderAvailable } from './widgets/gifDecoder.js';
+export type { GifDecode, GifDecoded, GifFrame } from './widgets/gifDecoder.js';
+export { gifFrameAt, normaliseFrameDelay } from './widgets/gifMath.js';
+export type { GifFramePick } from './widgets/gifMath.js';
+export { QrCode } from './widgets/QrCode.js';
+export type { QrCodeOptions } from './widgets/QrCode.js';
+export { encodeQr } from './widgets/qrEncoder.js';
+export type { QrEncodeOptions, QrErrorCorrection, QrSymbol } from './widgets/qrEncoder.js';
+export { Barcode } from './widgets/Barcode.js';
+export type { BarcodeOptions } from './widgets/Barcode.js';
+export { ean13CheckDigit, encodeBarcode } from './widgets/barcodeEncoder.js';
+export type { BarcodeFormat, BarcodeSymbol } from './widgets/barcodeEncoder.js';
 export { ImageWidget } from './widgets/ImageWidget.js';
 export type { ImageWidgetOptions } from './widgets/ImageWidget.js';
 

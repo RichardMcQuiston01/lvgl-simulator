@@ -198,9 +198,10 @@ version, with a CHANGELOG entry.
 
 ### Phase W6: Media and extras (optional, size-gated)
 
-- [ ] `AnimImg` — frame sequence
-- [ ] `GIF` — decode via `ImageDecoder`/`createImageBitmap`
-- [ ] `QRCode` / `Barcode` — pure-TS encoders, lazy-loaded
+- [x] `AnimImg` — frame sequence (frame URLs or drawables, duration, repeat count, start/stop)
+- [x] `GIF` — decode via `ImageDecoder`/`createImageBitmap` (per-frame delays, loop count; needs a browser with `ImageDecoder`, with an injectable decoder)
+- [x] `QRCode` — pure-TS encoder (versions 1-40, numeric/alphanumeric/byte, all four levels; tree-shakeable rather than lazily loaded)
+- [x] `Barcode` — pure-TS encoder: Code 128 (subsets B and C), Code 39, EAN-13
 - [ ] `Lottie` — evaluate whether to wrap `lottie-web` as an optional peer dep
 
 ### Cross-cutting, every phase

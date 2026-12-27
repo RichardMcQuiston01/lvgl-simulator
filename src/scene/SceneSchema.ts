@@ -62,7 +62,11 @@ export type SceneWidgetType =
   | 'table'
   | 'calendar'
   | 'canvas'
-  | 'chart';
+  | 'chart'
+  | 'animimg'
+  | 'gif'
+  | 'qrcode'
+  | 'barcode';
 
 /**
  * Fields every scene node shares, mirroring {@link LvObjectOptions}
@@ -151,6 +155,49 @@ export interface SceneSliderNode extends SceneNodeBase {
 export interface SceneImageNode extends SceneNodeBase {
   readonly type: 'image';
   readonly src?: string;
+}
+
+/**
+ * An `AnimImg` (see `src/widgets/AnimImg.ts`). Frames are URLs (`srcs`);
+ * live bitmaps and callbacks do not serialize. `repeatCount` omitted means
+ * loop forever.
+ */
+export interface SceneAnimImgNode extends SceneNodeBase {
+  readonly type: 'animimg';
+  readonly srcs?: readonly string[];
+  readonly durationMs?: number;
+  readonly repeatCount?: number;
+  readonly autoStart?: boolean;
+}
+
+/**
+ * A `Gif` (see `src/widgets/Gif.ts`). Only `src` (a URL) is representable;
+ * decoded frames, a custom decoder and callbacks do not serialize.
+ */
+export interface SceneGifNode extends SceneNodeBase {
+  readonly type: 'gif';
+  readonly src?: string;
+  readonly autoStart?: boolean;
+}
+
+/** A `QrCode` (see `src/widgets/QrCode.ts`). */
+export interface SceneQrCodeNode extends SceneNodeBase {
+  readonly type: 'qrcode';
+  readonly text?: string;
+  readonly errorCorrection?: 'L' | 'M' | 'Q' | 'H';
+  readonly darkColor?: string;
+  readonly lightColor?: string;
+  readonly quietZoneModules?: number;
+}
+
+/** A `Barcode` (see `src/widgets/Barcode.ts`). */
+export interface SceneBarcodeNode extends SceneNodeBase {
+  readonly type: 'barcode';
+  readonly text?: string;
+  readonly format?: 'code128' | 'code39' | 'ean13';
+  readonly darkColor?: string;
+  readonly lightColor?: string;
+  readonly quietZoneModules?: number;
 }
 
 /** A `Bar` (see `src/widgets/Bar.ts`). */
@@ -672,7 +719,11 @@ export type SceneNode =
   | SceneTableNode
   | SceneCalendarNode
   | SceneCanvasNode
-  | SceneChartNode;
+  | SceneChartNode
+  | SceneAnimImgNode
+  | SceneGifNode
+  | SceneQrCodeNode
+  | SceneBarcodeNode;
 
 /**
  * A full screen: the root is always a container (matching `createSimulator`'s

@@ -6,6 +6,10 @@ import { Button } from '../widgets/Button.js';
 import { ButtonMatrix } from '../widgets/ButtonMatrix.js';
 import { Calendar } from '../widgets/Calendar.js';
 import { Canvas } from '../widgets/Canvas.js';
+import { Barcode } from '../widgets/Barcode.js';
+import { QrCode } from '../widgets/QrCode.js';
+import { Gif } from '../widgets/Gif.js';
+import { AnimImg } from '../widgets/AnimImg.js';
 import { Chart } from '../widgets/Chart.js';
 import { Checkbox } from '../widgets/Checkbox.js';
 import { Dropdown } from '../widgets/Dropdown.js';
@@ -959,7 +963,75 @@ describe('loadScreen W5 widgets', () => {
       height: 10,
       children: [{ type: 'nope', width: 1, height: 1 } as unknown as SceneNode],
     };
-    expect(() => loadScreen(scene)).toThrow(/menu, table, calendar, canvas, chart/);
+    expect(() => loadScreen(scene)).toThrow(
+      /menu, table, calendar, canvas, chart, animimg, gif, qrcode, barcode/,
+    );
+  });
+
+  it('builds a barcode node', () => {
+    const barcode = load([
+      {
+        type: 'barcode',
+        width: 200,
+        height: 50,
+        text: '590123412345',
+        format: 'ean13',
+        quietZoneModules: 9,
+      },
+    ]).children[0] as Barcode;
+    expect(barcode).toBeInstanceOf(Barcode);
+    expect(barcode.symbol?.text).toBe('5901234123457');
+    expect(barcode.quietZoneModules).toBe(9);
+    expect(() => barcode.render(createFakeCanvasContext())).not.toThrow();
+  });
+
+  it('builds a qrcode node', () => {
+    const qr = load([
+      {
+        type: 'qrcode',
+        width: 90,
+        height: 90,
+        text: 'https://example.com',
+        errorCorrection: 'Q',
+        quietZoneModules: 2,
+      },
+    ]).children[0] as QrCode;
+    expect(qr).toBeInstanceOf(QrCode);
+    expect(qr.symbol?.errorCorrection).toBe('Q');
+    expect(qr.quietZoneModules).toBe(2);
+    expect(() => qr.render(createFakeCanvasContext())).not.toThrow();
+  });
+
+  it('builds a gif node without a source as a placeholder', () => {
+    const gif = load([{ type: 'gif', width: 30, height: 30 }]).children[0] as Gif;
+    expect(gif).toBeInstanceOf(Gif);
+    expect(() => gif.render(createFakeCanvasContext())).not.toThrow();
+  });
+
+  it('builds an animimg node', () => {
+    class FakeImage {
+      src = '';
+      addEventListener(): void {}
+    }
+    vi.stubGlobal('Image', FakeImage);
+    try {
+      const anim = load([
+        {
+          type: 'animimg',
+          width: 30,
+          height: 30,
+          srcs: ['a.png'],
+          durationMs: 500,
+          repeatCount: 2,
+        },
+      ]).children[0] as AnimImg;
+      expect(anim).toBeInstanceOf(AnimImg);
+      expect(anim.durationMs).toBe(500);
+      expect(anim.repeatCount).toBe(2);
+      expect(() => anim.render(createFakeCanvasContext())).not.toThrow();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('renders every W5 widget so far without throwing', () => {
