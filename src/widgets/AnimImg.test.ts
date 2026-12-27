@@ -88,25 +88,109 @@ describe('AnimImg', () => {
     expect(context.drawImage).toHaveBeenCalledWith(added, 0, 0, 20, 10);
   });
 
-  it('loads srcs in play order and reports each load', () => {
-    const fireLoad: Array<() => void> = [];
-    class FakeImage {
-      src = '';
-      addEventListener(_type: string, handler: () => void): void {
-        fireLoad.push(handler);
+  describe('loading srcs', () => {
+    interface FakeImageInstance {
+      src: string;
+      fire: () => void;
+    }
+    const created: FakeImageInstance[] = [];
+
+    function stubImages(): void {
+      created.length = 0;
+      class FakeImage implements FakeImageInstance {
+        src = '';
+        private handler: () => void = () => {};
+        addEventListener(_type: string, handler: () => void): void {
+          this.handler = handler;
+        }
+        fire(): void {
+          this.handler();
+        }
       }
+      vi.stubGlobal(
+        'Image',
+        class extends FakeImage {
+          constructor() {
+            super();
+            created.push(this);
+          }
+        },
+      );
     }
-    vi.stubGlobal('Image', FakeImage);
-    try {
-      const onLoad = vi.fn();
-      const anim = new AnimImg({ width: 1, height: 1, srcs: ['a.png', 'b.png'], onLoad });
-      expect(anim.frameCount).toBe(0);
-      fireLoad[1]?.();
-      fireLoad[0]?.();
-      expect(anim.frameCount).toBe(2);
-      expect(onLoad).toHaveBeenCalledTimes(2);
-    } finally {
-      vi.unstubAllGlobals();
+
+    function drawnFrame(anim: AnimImg): unknown {
+      const context = createFakeCanvasContext();
+      anim.render(context);
+      return (context.drawImage as unknown as { mock: { calls: unknown[][] } }).mock.calls.at(
+        -1,
+      )?.[0];
     }
+
+    it('keeps play order whatever order the frames finish loading in, and reports each load', () => {
+      stubImages();
+      try {
+        const onLoad = vi.fn();
+        const time = { now: 0 };
+        const anim = new AnimImg({
+          width: 1,
+          height: 1,
+          srcs: ['a.png', 'b.png', 'c.png'],
+          durationMs: 300,
+          now: () => time.now,
+          onLoad,
+        });
+        expect(anim.frameCount).toBe(0);
+        created[2]?.fire();
+        created[1]?.fire();
+        created[0]?.fire();
+        expect(anim.frameCount).toBe(3);
+        expect(onLoad).toHaveBeenCalledTimes(3);
+        expect(drawnFrame(anim)).toBe(created[0]);
+        time.now = 100;
+        expect(drawnFrame(anim)).toBe(created[1]);
+        time.now = 200;
+        expect(drawnFrame(anim)).toBe(created[2]);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    it('puts supplied frames first and URL frames after them', () => {
+      stubImages();
+      try {
+        const time = { now: 0 };
+        const supplied = [frame('s0'), frame('s1')];
+        const anim = new AnimImg({
+          width: 1,
+          height: 1,
+          frames: supplied,
+          srcs: ['a.png', 'b.png'],
+          durationMs: 400,
+          now: () => time.now,
+        });
+        created[1]?.fire();
+        created[0]?.fire();
+        const seen: unknown[] = [];
+        for (const elapsed of [0, 100, 200, 300]) {
+          time.now = elapsed;
+          seen.push(drawnFrame(anim));
+        }
+        expect(seen).toEqual([supplied[0], supplied[1], created[0], created[1]]);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    it('plays the frames that have loaded while others are still pending', () => {
+      stubImages();
+      try {
+        const anim = new AnimImg({ width: 1, height: 1, srcs: ['a.png', 'b.png'], now: () => 0 });
+        created[1]?.fire();
+        expect(anim.frameCount).toBe(1);
+        expect(drawnFrame(anim)).toBe(created[1]);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
   });
 });

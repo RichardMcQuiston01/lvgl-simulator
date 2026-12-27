@@ -32,7 +32,8 @@ export class AnimImg extends LvObject {
   durationMs: number;
   repeatCount: number;
 
-  private readonly frameList: CanvasImageSource[];
+  /** Frame slots in play order: supplied frames, then one slot per `srcs` entry (empty until it loads), then added frames. */
+  private readonly frameSlots: (CanvasImageSource | undefined)[];
   private readonly now: () => number;
   private readonly onLoadCallback: (() => void) | undefined;
   /** Clock reading when playback (re)started; undefined while stopped. */
@@ -50,18 +51,22 @@ export class AnimImg extends LvObject {
     });
     this.durationMs = options.durationMs ?? 1000;
     this.repeatCount = options.repeatCount ?? Infinity;
-    this.frameList = [...(options.frames ?? [])];
+    this.frameSlots = [
+      ...(options.frames ?? []),
+      ...new Array<CanvasImageSource | undefined>(options.srcs?.length ?? 0).fill(undefined),
+    ];
     this.now = options.now ?? ((): number => performance.now());
     this.onLoadCallback = options.onLoad;
     if (options.autoStart ?? true) {
       this.start();
     }
-    options.srcs?.forEach((src, order) => this.loadFrame(src, order));
+    const sourceOffset = options.frames?.length ?? 0;
+    options.srcs?.forEach((src, order) => this.loadFrame(src, sourceOffset + order));
   }
 
   /** Number of frames available right now. */
   get frameCount(): number {
-    return this.frameList.length;
+    return this.readyFrames().length;
   }
 
   /** True while playback is running (including a held final frame after the last pass). */
@@ -76,7 +81,7 @@ export class AnimImg extends LvObject {
     }
     return frameAt(
       this.now() - this.startedAt,
-      this.frameList.length,
+      this.readyFrames().length,
       this.durationMs,
       this.repeatCount,
     );
@@ -92,17 +97,21 @@ export class AnimImg extends LvObject {
     this.startedAt = undefined;
   }
 
-  /** Appends a frame, e.g. one decoded elsewhere. */
+  /** Appends a frame after all others (including `srcs` slots), e.g. one decoded elsewhere. */
   addFrame(frame: CanvasImageSource): void {
-    this.frameList.push(frame);
+    this.frameSlots.push(frame);
   }
 
-  private loadFrame(src: string, order: number): void {
+  /** The frames that are available now, in play order. */
+  private readyFrames(): CanvasImageSource[] {
+    return this.frameSlots.filter((slot): slot is CanvasImageSource => slot !== undefined);
+  }
+
+  private loadFrame(src: string, slotIndex: number): void {
     const element = new Image();
     element.addEventListener('load', () => {
-      // Keep play order even when later frames finish loading first.
-      const position = Math.min(order, this.frameList.length);
-      this.frameList.splice(position, 0, element);
+      // Each source owns a fixed slot, so play order holds whatever order they finish in.
+      this.frameSlots[slotIndex] = element;
       this.onLoadCallback?.();
     });
     element.src = src;
@@ -111,7 +120,7 @@ export class AnimImg extends LvObject {
   /** Paints the current frame scaled to the widget box, or a placeholder. */
   protected override paintSelf(context: CanvasRenderingContext2D): void {
     const { x, y } = this.getAbsolutePosition();
-    const frame = this.frameList[this.currentFrame.index];
+    const frame = this.readyFrames()[this.currentFrame.index];
     if (frame) {
       context.drawImage(frame, x, y, this.width, this.height);
       return;

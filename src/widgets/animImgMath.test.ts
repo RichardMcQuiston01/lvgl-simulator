@@ -31,9 +31,17 @@ describe('frameAt', () => {
     expect(frameAt(-50, 4, 400, Infinity).index).toBe(0);
   });
 
+  it('decides completion by time and passes for a single frame, too', () => {
+    expect(frameAt(0, 1, 400, 1)).toEqual({ index: 0, done: false });
+    expect(frameAt(399, 1, 400, 1)).toEqual({ index: 0, done: false });
+    expect(frameAt(400, 1, 400, 1)).toEqual({ index: 0, done: true });
+    expect(frameAt(1000, 1, 400, 2)).toEqual({ index: 0, done: true });
+    expect(frameAt(799, 1, 400, 2)).toEqual({ index: 0, done: false });
+    expect(frameAt(1_000_000, 1, 400, Infinity)).toEqual({ index: 0, done: false });
+  });
+
   it('handles degenerate inputs', () => {
     expect(frameAt(10, 0, 400, Infinity)).toEqual({ index: 0, done: true });
-    expect(frameAt(10, 1, 400, Infinity)).toEqual({ index: 0, done: false });
     expect(frameAt(10, 3, 0, Infinity)).toEqual({ index: 2, done: true });
   });
 });
